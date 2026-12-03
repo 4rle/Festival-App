@@ -1,0 +1,21 @@
+{
+  "name": "festival-service-functions",
+  "version": "4.2.0",
+  "private": true,
+  "description": "文化祭案内・受付サービス Cloud Functions",
+  "main": "index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check lib/queue.js && node --check lib/domain.js",
+    "test": "node --test test/*.test.js",
+    "serve": "node ../scripts/start-emulators.cjs",
+    "deploy": "node ../scripts/block-deploy.cjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.2.0",
+    "firebase-functions": "^7.2.5"
+  },
+  "license": "MIT"
+}

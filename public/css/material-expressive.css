@@ -1,0 +1,154 @@
+/* Material 3 Web surfaces, elevation, shape and interaction states. */
+:root {
+  --m3-container: var(--surface-secondary);
+  --m3-container-low: color-mix(in srgb, var(--background) 64%, var(--surface-secondary));
+  --m3-container-high: color-mix(in srgb, var(--surface-secondary) 75%, var(--line-subtle));
+  --m3-tonal: var(--nav-soft);
+  --m3-focus: 3px solid var(--highlight);
+  --m3-elevation: 0 1px 2px #281d3822, 0 3px 9px #281d3812;
+}
+:root:not([data-nav-theme]) {
+  --nav-color-light: #6750a4;
+  --nav-color-dark: #d0bcff;
+  --nav-soft-light: #eaddff;
+  --nav-soft-dark: #4f378b;
+}
+body[data-page] .card, .festival-grid .festival-tile, .staff-scanner,
+body[data-page=monitor] .workspace .card, body[data-page=monitor] .monitor-metrics .metric {
+  border-radius: 20px;
+  box-shadow: var(--m3-elevation);
+}
+body[data-page] .card:not(.wait-card), .festival-grid .festival-tile {
+  border-color: var(--line-subtle);
+}
+body[data-page] .actions :is(button,a.btn), button.primary, button.ghost, button.danger,
+button[data-act], a.btn, .rail-controls button, #mapFit, .scanner-camera-actions button {
+  border-radius: 999px;
+}
+body[data-page] button.primary, body[data-page] a.btn.primary {
+  --control-background: var(--button);
+  --control-border: var(--button);
+  --control-color: var(--button-text);
+  background: var(--control-background);
+  color: var(--control-color);
+}
+body[data-page] .actions button:not(.primary,.ghost,.danger,[disabled],[data-preset-color]) {
+  --control-background: var(--m3-tonal);
+  --control-color: var(--highlight);
+  --control-border: transparent;
+  color: var(--control-color);
+  background: var(--control-background);
+  border-color: transparent;
+}
+body[data-page] button.primary:disabled {
+  color: var(--muted);
+  background: var(--m3-container);
+  border-color: transparent;
+}
+@media (hover:hover) {
+  body[data-page] .actions button:hover:not(:disabled), body[data-page] button.primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--control-color) 9%, var(--control-background));
+  }
+}
+body[data-page] :is(button, a.btn):active:not(:disabled) { transition-duration: 80ms; }
+body[data-page] :is(button, a, input, textarea, summary, [role=option]):focus-visible {
+  outline: var(--m3-focus);
+  outline-offset: 2px;
+}
+body[data-page] .field :is(input:not([type=checkbox],[type=radio],[type=hidden]), textarea),
+body[data-page] .md-select .md-select-trigger {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--headline);
+  padding-inline: 14px;
+  min-height: 52px;
+}
+body[data-page] .field :is(input,textarea):focus, body[data-page] .md-select .md-select-trigger[aria-expanded=true] {
+  border-color: var(--highlight);
+  box-shadow: inset 0 0 0 1px var(--highlight);
+}
+body[data-page] .md-select .md-select-menu {
+  background: var(--m3-container-high);
+  border: 1px solid var(--line-subtle);
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: var(--overlay-shadow);
+}
+.md-select-menu .md-select-option {min-height: 48px; border-radius: 8px;}
+.md-select-menu .md-select-option[aria-selected=true] {background: var(--m3-tonal); font-weight: 700;}
+body[data-page] .md-select-menu .md-select-option:focus-visible {outline-offset:-3px;}
+body[data-page] .md-select-trigger:disabled {opacity:.6; cursor:default;}
+body[data-page] .check input[type=checkbox], [data-ticket-row] input[type=checkbox] {
+  accent-color: var(--highlight); width: 20px; height: 20px;
+}
+/* Genre choices use a pill at rest and a rounded rectangle when selected. */
+body[data-page=index] .congestion-filters {
+  display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto;
+  padding:4px; margin-inline:-4px; scrollbar-width:thin;
+}
+body[data-page=index] .congestion-filters button {
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  min-height:46px; padding:8px 16px; border:0; border-radius:999px;
+  background:var(--surface-secondary); color:var(--paragraph); box-shadow:none;
+}
+body[data-page=index] .congestion-filters button[aria-pressed=true] {
+  border-radius:12px; background:var(--highlight); color:var(--on-accent);
+}
+@media (hover:hover) {
+  body[data-page=index] .congestion-filters button[aria-pressed=false]:hover {background:var(--surface-hover);}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-page=index] .congestion-filters button:active:not(:disabled) {transform:scale(.97);}
+  body[data-page=index] .congestion-filters button {transition:transform 100ms ease-out,background-color 140ms ease-out;}
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-page=index] .congestion-filters button {transition:none;}
+}
+body[data-page=index] .bottom-tabs, body[data-page=admin] .staff-bottom-nav {
+  background: var(--m3-container-low); border-top: 1px solid var(--line-subtle);
+}
+body[data-page=index]>.menu-island, body[data-page=admin]>.menu-island,
+#appMenuDialog :is(.menu-island,.menu-back) {
+  background: var(--m3-tonal); color: var(--highlight);
+  border:0; border-radius: 16px; box-shadow: var(--m3-elevation);
+}
+#appMenuDialog .app-menu-surface {background: var(--m3-container-low);}
+#appMenuDialog .menu-title-list {gap: 6px;}
+#appMenuDialog .menu-title-link {
+  background: var(--surface); padding-inline: 20px; border: 0; border-radius: 12px;
+}
+#appMenuDialog .menu-title-link:first-child {border-start-start-radius: 24px; border-start-end-radius: 24px;}
+#appMenuDialog .menu-title-link:last-child {border-end-start-radius: 24px; border-end-end-radius: 24px;}
+#appMenuDialog .menu-title-link:is(:hover,:active) {background:var(--m3-tonal);}
+body[data-page] :is(dialog#modal,dialog#monitorConfirm) {
+  border:0; border-radius:28px; background:var(--m3-container-low); box-shadow:var(--overlay-shadow);
+}
+#modal .dialog-head {background:var(--m3-container-low);}
+#toast:not(:empty) {border-radius: 8px; box-shadow:var(--m3-elevation);}
+.venue-detail, .agenda .agenda-event {border-radius:20px;}
+body[data-page=admin] .staff-paper-tile {background:var(--m3-container-low);}
+body[data-page=admin] .next-call {background:var(--m3-tonal);}
+body[data-page=admin] [data-ticket-row].is-selected {background:var(--m3-tonal);}
+body[data-page=monitor] .monitor-desktop>.sidebar {background:var(--m3-container-low);}
+body[data-page=monitor] .sidebar nav>button {border-radius:999px;}
+body[data-page=monitor] .sidebar nav>button.active {
+  color:var(--highlight); background:var(--m3-tonal); box-shadow:none;
+}
+body[data-page=monitor] .monitor-context .md-select {width:100%;}
+body[data-page=monitor] .monitor-context .md-select-trigger {font-size:14px;min-height:48px;}
+body[data-page=monitor] .monitor-metrics .metric {background:var(--m3-container-low);}
+body[data-page=display] .tv>.utility-dock {background:var(--m3-container);border-radius:24px;}
+body[data-page=display] .tv-grid .tv-card {
+  border-radius:24px; box-shadow:var(--m3-elevation);
+}
+body[data-page=display] .tv-card .big {font-weight:700;letter-spacing:-.045em;}
+@media (prefers-reduced-motion:no-preference) {
+  .md-select-menu:popover-open, .md-select-menu[data-open] {
+    animation: m3-menu-appear 140ms cubic-bezier(.2,0,0,1);
+  }
+  @keyframes m3-menu-appear {from {opacity:0;translate:0 3px;} to {opacity:1;translate:0 0;}}
+}
+@media(forced-colors:active) {
+  .md-select-menu .md-select-option[aria-selected=true], .congestion-filters [aria-pressed=true] {outline:1px solid Highlight;}
+}

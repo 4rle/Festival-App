@@ -1,0 +1,71 @@
+/* One independent control; no header surface is introduced. */
+html:has(body[data-page=index]),html:has(body[data-page=admin]) {scrollbar-gutter:stable;}
+.menu-island {
+  position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+  z-index:950;width:52px;height:52px;min-width:52px;min-height:52px;padding:13px;
+  border:0;border-radius:18px;background:var(--surface);color:var(--headline);
+  box-shadow:0 5px 20px #00000024;
+}
+.menu-island:hover {background:var(--surface-secondary);}
+.menu-island svg {display:block;width:26px;height:26px;flex:none;}
+.menu-line {transition:transform .18s cubic-bezier(.16,1,.3,1),opacity .12s ease-out;}
+.menu-line-top {transform-origin:12px 7px;}
+.menu-line-middle {transform-origin:12px 12px;}
+.menu-line-bottom {transform-origin:12px 17px;}
+.menu-island[aria-expanded=true] .menu-line-top {transform:translateY(5px) rotate(45deg);}
+.menu-island[aria-expanded=true] .menu-line-middle {opacity:0;transform:scaleX(.3);}
+.menu-island[aria-expanded=true] .menu-line-bottom {transform:translateY(-5px) rotate(-45deg);}
+html:has(#appMenuDialog[open]) {overflow:hidden;}
+dialog#appMenuDialog {
+  position:fixed;inset:0;width:100vw;max-width:none;height:100%;height:100dvh;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;
+  color:var(--paragraph);overscroll-behavior:contain;
+}
+dialog#appMenuDialog::backdrop {background:transparent;backdrop-filter:none;}
+.app-menu-surface {position:absolute;inset:0;background:var(--surface);clip-path:inset(0);}
+.app-menu-scroll {
+  position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;scroll-padding-block:88px 24px;
+}
+.app-menu-content {
+  width:100%;max-width:860px;margin:0 auto;
+  padding:max(30px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));
+}
+.app-menu-content>h1 {font-size:32px;line-height:1.4;margin:0 76px 12px 0;letter-spacing:-.03em;}
+.app-menu-context {font-size:14px;line-height:1.8;color:var(--muted);margin:0 0 32px;overflow-wrap:anywhere;}
+.app-menu-group+.app-menu-group {margin-top:40px;}
+.app-menu-group>h2 {font-size:24px;line-height:1.5;margin:0 0 20px;letter-spacing:-.025em;}
+.app-menu-group .visitor-guide {font-size:16px;}
+.app-menu-group .guide-section summary {min-height:76px;padding:14px 4px;}
+.app-menu-group .guide-section-body {padding:8px 4px 28px;max-width:68ch;}
+.app-menu-group .guide-section-body h3 {margin-top:24px;}
+.app-menu-group .system-info {margin:0 0 24px;}
+.app-menu-group .system-info>div {grid-template-columns:130px minmax(0,1fr);gap:20px;padding:16px 0;}
+.app-menu-group .system-info dd {line-height:1.7;}
+.app-menu-group .field {max-width:440px;font-size:14px;}
+.app-menu-group .field select {min-height:48px;font-size:16px;}
+.app-menu-group .menu-actions {max-width:440px;gap:12px;}
+.app-menu-group .menu-actions>p {font-size:14px;margin:8px 0 0;}
+.app-menu-group .menu-actions>button {min-height:48px;font-size:15px;}
+.app-menu-scroll :focus {scroll-margin-block:88px 24px;}
+
+body[data-page=index] .bottom-tabs {grid-template-columns:repeat(4,minmax(0,1fr));}
+body[data-page=admin] .staff-bottom-nav {grid-template-columns:repeat(2,minmax(0,1fr));}
+/* Reserve only the corner occupied by the island, rather than adding a bar. */
+body[data-page=index] #visitorBody>.row:first-child {padding-right:64px;flex-wrap:wrap;}
+body[data-page=index] .map-floating-controls {right:84px;flex-wrap:wrap;}
+body[data-page=index] .agenda-title {padding-right:64px;flex-wrap:wrap;}
+body[data-page=admin] .staff-paper-tile>div:first-child {padding-right:52px;}
+body[data-page=admin][data-direction=exit] .staff-capacity-tile h2 {padding-right:52px;}
+@media(max-width:700px) {
+  .app-menu-content {padding:28px 22px max(40px,env(safe-area-inset-bottom));}
+  .app-menu-content>h1 {font-size:28px;}
+  .app-menu-group>h2 {font-size:22px;}
+  .app-menu-group .system-info>div {grid-template-columns:100px minmax(0,1fr);gap:16px;}
+  body[data-page=admin] .staff-queue-tile .tile-heading {padding-right:52px;flex-wrap:wrap;}
+  body[data-page=admin] .staff-paper-tile>div:first-child,
+  body[data-page=admin][data-direction=exit] .staff-capacity-tile h2 {padding-right:0;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .menu-line {transition:none;}
+}

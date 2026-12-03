@@ -1,0 +1,96 @@
+/* Maps and event schedules: sizes/coordinates come from data; colors live here. */
+.map-viewport {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--background);
+  position: relative;
+}
+.map-stage {
+  position: relative;
+  background: var(--surface);
+  touch-action: pan-x pan-y;
+  min-width: 280px;
+  transform-origin: 0 0;
+}
+.map-stage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  object-fit: fill;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--stroke);
+  background: var(--highlight);
+  color: var(--headline);
+  border-radius: 7px;
+  padding: 7px 12px;
+  min-height: 32px;
+  font-size: 12px;
+  white-space: nowrap;
+  touch-action: none;
+}
+.pin:hover {
+  background: var(--accent-soft);
+  border-color: var(--stroke);
+}
+.pin.selected {
+  outline: 3px solid var(--tertiary);
+  outline-offset: 2px;
+}
+.timeline-scroll {
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.timeline {
+  position: relative;
+  min-width: 720px;
+  padding-left: 60px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--surface) 0,
+    var(--surface) 59px,
+    var(--line) 60px
+  );
+}
+.time-label {
+  position: absolute;
+  left: 7px;
+  font-family: var(--font-number);
+  font-size: 11px;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.event {
+  position: absolute;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--highlight) 65%, var(--surface));
+  border-left: 3px solid var(--highlight);
+  border-radius: 7px;
+  padding: 8px 12px;
+  overflow: hidden;
+  cursor: pointer;
+  font-size: 12px;
+  touch-action: none;
+}
+.event strong {
+  display: block;
+  color: var(--headline);
+  margin-bottom: 2px;
+}
+.now-line {
+  position: absolute;
+  left: 50px;
+  right: 0;
+  height: 2px;
+  background: var(--tertiary);
+  z-index: 5;
+  pointer-events: none;
+}

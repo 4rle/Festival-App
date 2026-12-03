@@ -1,0 +1,115 @@
+/* A desktop workspace: existing navigation and commands share the left pane. */
+body[data-page=monitor] {font-size:14px;}
+body[data-page=monitor] .monitor-desktop {
+  display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh;
+  padding:0;align-items:start;
+}
+body[data-page=monitor] .monitor-desktop>.sidebar {
+  position:sticky;top:0;height:100dvh;max-height:none;min-width:0;
+  display:flex;flex-direction:column;gap:16px;padding:20px 12px 12px;
+  background:var(--surface);border-inline-end:1px solid var(--line);
+}
+body[data-page=monitor] .monitor-context {padding:0 8px;}
+body[data-page=monitor] .monitor-context .field {font-size:12px;gap:6px;margin:0;}
+body[data-page=monitor] .monitor-context select {width:100%;min-height:44px;font-size:13px;padding:10px 12px;}
+body[data-page=monitor] .monitor-desktop .sidebar nav {
+  position:static;display:flex;flex-direction:column;gap:3px;flex:1;min-height:0;
+  overflow:auto;max-height:none;padding:2px 4px;scrollbar-gutter:stable;
+}
+body[data-page=monitor] .sidebar nav>button {
+  width:100%;min-height:40px;flex-shrink:0;justify-content:flex-start;
+  padding:9px 14px;border:0;border-radius:8px;background:transparent;
+  color:var(--muted);font-size:13px;line-height:20px;
+  font-weight:400;white-space:normal;box-shadow:none;
+}
+body[data-page=monitor] .sidebar nav>button:hover {background:var(--surface-hover);}
+body[data-page=monitor] .sidebar nav>button.active {
+  background:var(--accent-soft);color:var(--highlight);font-weight:700;box-shadow:inset 2px 0 var(--highlight);
+}
+body[data-page=monitor] .sidebar .utility-dock {
+  position:static;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;gap:8px;min-height:0;padding:12px 4px 0;width:100%;
+  border:0;border-top:1px solid var(--line);border-radius:0;
+  background:transparent;box-shadow:none;overflow:visible;
+}
+body[data-page=monitor] .sidebar .utility-dock>button {
+  min-width:0;min-height:48px;gap:4px;padding:6px 4px;font-size:12px;line-height:1.5;
+  white-space:normal;flex-direction:column;border-radius:var(--radius-small);
+}
+body[data-page=monitor] .sidebar .utility-dock>button>span {text-wrap:balance;}
+body[data-page=monitor] .sidebar .utility-dock>.dock-menu svg {width:18px;height:18px;}
+body[data-page=monitor] .workspace {max-width:none;width:100%;padding:28px 32px 40px;margin:0;min-width:0;}
+body[data-page=monitor] .workspace>.section-head {align-items:center;gap:24px;margin:0 0 24px;}
+body[data-page=monitor] h1 {font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em;}
+body[data-page=monitor] h2 {font-size:20px;line-height:28px;letter-spacing:0;}
+body[data-page=monitor] h3 {font-size:16px;letter-spacing:0;}
+body[data-page=monitor] #draftState {display:block;font-size:12px;line-height:20px;margin-top:4px;}
+body[data-page=monitor] .section-head h1 {margin:0;}
+body[data-page=monitor] .workspace .card {padding:24px;border-radius:16px;}
+body[data-page=monitor] .workspace .card>h2 {margin-bottom:20px;}
+body[data-page=monitor] .workspace p {font-size:14px;line-height:1.75;}
+body[data-page=monitor] .workspace .fields {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px;}
+body[data-page=monitor] .field {font-size:13px;}
+body[data-page=monitor] input:not([type=checkbox]),body[data-page=monitor] select {min-height:44px;}
+body[data-page=monitor] textarea {min-height:120px;}
+body[data-page=monitor] .workspace button,body[data-page=monitor] .workspace a.btn {min-height:40px;font-size:13px;padding:9px 18px;}
+body[data-page=monitor] .workspace .actions {gap:8px;}
+body[data-page=monitor] #monitorBody {gap:20px;min-width:0;}
+body[data-page=monitor] #monitorBody>.card {margin:0;}
+body[data-page=monitor] #monitorBody>.grid {grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));}
+body[data-page=monitor] #monitorBody .monitor-metrics {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+body[data-page=monitor] .monitor-metrics .metric {padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:16px;}
+body[data-page=monitor] .monitor-metrics p {margin:0;font-size:13px;line-height:1.5;}
+body[data-page=monitor] .monitor-metrics .big {font-size:32px;line-height:40px;white-space:nowrap;letter-spacing:-.02em;}
+body[data-page=monitor] .monitor-metrics .big small {font-size:13px;letter-spacing:0;}
+body[data-page=monitor] .bar-row {grid-template-columns:minmax(150px,1fr) minmax(80px,2fr) 64px;gap:20px;font-size:14px;padding:14px 0;}
+body[data-page=monitor] .bar-row>span {overflow-wrap:anywhere;}
+body[data-page=monitor] .bar-row>strong {text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+body[data-page=monitor] .bar-track {height:8px;border-radius:4px;background:var(--surface-hover);}
+body[data-page=monitor] th,body[data-page=monitor] td {padding:12px 16px;font-size:13px;line-height:20px;}
+body[data-page=monitor] th {font-weight:700;white-space:nowrap;}
+body[data-page=monitor] .overview-capacity .table-wrap {margin-top:8px;}
+body[data-page=monitor] .overview-capacity td {font-variant-numeric:tabular-nums;}
+body[data-page=monitor] .queue-chart-controls .field {min-width:180px;}
+body[data-page=monitor] .queue-time-scroll {max-height:calc(100dvh - 340px);min-height:160px;}
+body[data-page=monitor] .queue-time-axis {position:sticky;top:0;z-index:5;height:56px;}
+body[data-page=monitor] .queue-axis-title {padding:18px 16px;}
+body[data-page=monitor] .queue-time-row {height:56px;min-height:56px;}
+body[data-page=monitor] .queue-row-label {padding:8px 16px;}
+body[data-page=monitor] .queue-segment {top:19px;height:18px;}
+body[data-page=monitor] #modal {width:min(1100px,calc(100vw - 64px));max-width:none;}
+body[data-page=monitor] #modal .fields {grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));}
+body[data-page=monitor] #app>.utility-dock {
+  position:fixed;inset:16px 24px auto auto;min-height:44px;width:max-content;max-width:calc(100vw - 32px);
+  border-radius:var(--radius-small);padding:4px 12px;background:var(--surface);overflow:visible;
+}
+body[data-page=monitor] .management-home {max-width:none;padding:88px 40px 40px;}
+body[data-page=monitor] .management-home .festival-grid {grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));}
+body[data-page=monitor] .management-home .festival-tile {min-height:200px;}
+@media(min-width:1500px) {
+  body[data-page=monitor] #monitorBody[data-section=overview] {grid-template-columns:minmax(340px,.9fr) minmax(0,1.3fr);align-items:start;}
+  body[data-page=monitor] #monitorBody[data-section=overview]>.notice,
+  body[data-page=monitor] #monitorBody[data-section=overview]>.monitor-metrics {grid-column:1/-1;}
+  body[data-page=monitor] .overview-capacity {min-width:0;}
+}
+@media(min-width:801px) and (max-width:1100px) {
+  body[data-page=monitor] .monitor-desktop {grid-template-columns:220px minmax(0,1fr);}
+  body[data-page=monitor] .workspace {padding:24px;}
+  body[data-page=monitor] .monitor-metrics .metric {align-items:flex-start;flex-direction:column;gap:8px;padding:16px;}
+}
+@media(max-width:800px) {
+  body[data-page=monitor] .monitor-desktop {display:block;}
+  body[data-page=monitor] .monitor-desktop>.sidebar {position:static;height:auto;gap:12px;padding:16px;border-inline-end:0;border-bottom:1px solid var(--line);}
+  body[data-page=monitor] .monitor-desktop .sidebar nav {display:none;}
+  body[data-page=monitor] .monitor-context {padding:0;}
+  body[data-page=monitor] .sidebar .utility-dock {grid-template-columns:repeat(4,minmax(0,1fr));padding:0;border:0;}
+  body[data-page=monitor] .sidebar .utility-dock>button {grid-row:auto;min-height:44px;padding:8px 4px;font-size:12px;}
+  body[data-page=monitor] .workspace {padding:20px 16px 32px;}
+  body[data-page=monitor] .workspace>.section-head {flex-wrap:wrap;gap:12px;}
+  body[data-page=monitor] h1 {font-size:24px;line-height:32px;}
+  body[data-page=monitor] #monitorBody .monitor-metrics {grid-template-columns:1fr;gap:8px;}
+  body[data-page=monitor] .monitor-metrics .metric {padding:16px 20px;}
+  body[data-page=monitor] .bar-row {grid-template-columns:minmax(0,1fr) minmax(40px,1fr) 52px;gap:12px;}
+  body[data-page=monitor] #modal {width:calc(100vw - 32px);}
+  body[data-page=monitor] .management-home {padding:88px 16px 32px;}
+}

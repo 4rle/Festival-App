@@ -1,0 +1,134 @@
+/* Staff desk, persistent paper number, QR feedback. */
+[data-page="admin"] .wrap {
+  max-width: 1320px;
+}
+[data-page="admin"] #manualPanel > .grid {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+[data-page="admin"] #manualPanel > .card {
+  margin-top: 24px;
+}
+[data-page="admin"] .tabs button.active {
+  background: var(--highlight);
+}
+#capacitySummary .big {
+  font-size: 68px;
+  margin-top: 24px;
+}
+.paper-issue-button {
+  width: 100%;
+}
+.paper-receipt {
+  padding: 24px;
+  margin-top: 24px;
+  border: 1px solid var(--highlight);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.paper-receipt p {
+  margin: 0;
+}
+.paper-receipt #paperReceiptLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--headline);
+}
+.paper-ticket-number {
+  font-family: var(--font-number);
+  font-size: clamp(46px, 6.6vw, 96px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  color: var(--headline);
+  margin: 18px 0;
+  font-variant-numeric: tabular-nums;
+}
+.paper-receipt #paperTicketDetails {
+  font-size: 12px;
+  color: var(--paragraph);
+  line-height: 1.8;
+}
+.paper-receipt #paperPrevious {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.paper-receipt.is-empty,
+.paper-receipt.is-processing,
+.paper-receipt.is-error,
+.paper-receipt.is-restored {
+  background: var(--background);
+  border-color: var(--line);
+}
+.paper-receipt.is-processing .paper-ticket-number,
+.paper-receipt.is-error .paper-ticket-number {
+  color: var(--muted);
+  font-size: 36px;
+}
+.paper-receipt.is-error #paperReceiptLabel {
+  color: var(--tertiary);
+}
+.paper-receipt.is-restored .paper-ticket-number {
+  font-size: 50px;
+}
+.reader {
+  background: var(--surface);
+  color: var(--paragraph);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+.reader video {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  max-height: 380px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  object-fit: contain;
+}
+.reader-result {
+  padding: 18px 22px;
+  border-radius: 10px;
+  font-size: 18px;
+  margin-top: 18px;
+  min-height: 62px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--headline);
+}
+.reader-result.ok {
+  background: var(--accent-soft);
+  border-color: var(--highlight);
+}
+.reader-result.error {
+  background: var(--pink-soft);
+  border-color: var(--tertiary);
+}
+.reader-result.pending {
+  background: var(--background);
+  border-style: dashed;
+}
+.reader-log {
+  max-height: 190px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.reader-status {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  margin: 20px 0;
+}
+.scan-result-fixed {
+  position: sticky;
+  top: 108px;
+  z-index: 9;
+}

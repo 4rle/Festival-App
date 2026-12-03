@@ -1,0 +1,147 @@
+/* Type, controls, keyboard focus. */
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1,
+h2,
+h3 {
+  color: var(--headline);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.35;
+  letter-spacing: -0.055em;
+  margin-bottom: 12px;
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.5;
+  letter-spacing: -0.035em;
+  margin-bottom: 16px;
+}
+h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+p {
+  line-height: 1.85;
+  margin-bottom: 16px;
+}
+small,
+.muted {
+  color: var(--muted);
+}
+small {
+  font-size: 12px;
+}
+a {
+  color: var(--headline);
+  text-underline-offset: 4px;
+}
+button,
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--headline);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+button:hover,
+a.btn:hover {
+  background: var(--background);
+  border-color: #b9b9bf;
+}
+button.primary,
+a.btn.primary {
+  background: var(--button);
+  color: var(--button-text);
+  border-color: var(--button);
+}
+button.primary:hover,
+a.btn.primary:hover {
+  background: color-mix(in srgb, var(--button) 88%, var(--surface));
+  border-color: var(--button);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.danger {
+  color: var(--tertiary);
+}
+button.danger {
+  border-color: color-mix(in srgb, var(--tertiary) 24%, var(--surface));
+}
+button.danger:hover {
+  background: var(--pink-soft);
+  border-color: var(--tertiary);
+}
+.small {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 7px 12px;
+}
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--stroke);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--highlight);
+  color: var(--headline);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

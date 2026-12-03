@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "v4": {
+      "festivals": {
+        "$festival": {
+          "envs": {
+            "$environment": {
+              "history": { ".indexOn": ["projectId", "archivedAt"] }
+            }
+          },
+          "audit": { ".indexOn": ["at"] }
+        }
+      }
+    }
+  }
+}

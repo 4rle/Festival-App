@@ -1,0 +1,33 @@
+{
+  "name": "festival-service",
+  "version": "4.14.2",
+  "private": true,
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "dev": "node scripts/start-emulators.cjs",
+    "build": "node scripts/build.cjs",
+    "test": "node --test functions/test/*.test.js",
+    "test:integration": "node scripts/integration.cjs",
+    "test:load": "node scripts/load-reception.cjs",
+    "demo": "node scripts/seed-demo.cjs",
+    "deploy": "node scripts/block-deploy.cjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-jp": "5.3.0",
+    "@splidejs/splide": "4.1.4",
+    "@splidejs/splide-extension-auto-scroll": "0.5.3",
+    "cupertino-pane": "1.5.4",
+    "firebase": "12.17.1",
+    "jsqr": "1.4.0",
+    "leaflet": "1.9.4",
+    "qrcode": "1.5.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "firebase-tools": "15.30.1"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,118 @@
+/* The selected tab supplies the action color and its capsule background. */
+:root {
+  --nav-color-light:#6750a4; --nav-soft-light:#eaddff;
+  --nav-color-dark:#d0bcff; --nav-soft-dark:#4f378b;
+  --nav-color:var(--nav-color-light); --nav-soft:var(--nav-soft-light);
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-appearance=light]) {--nav-color:var(--nav-color-dark);--nav-soft:var(--nav-soft-dark);}
+}
+:root[data-appearance=dark] {--nav-color:var(--nav-color-dark);--nav-soft:var(--nav-soft-dark);}
+
+/* One capsule moves and resizes; only the current destination exposes its label. */
+body[data-page=index] .bottom-tabs,body[data-page=admin] .staff-bottom-nav {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  height:calc(82px + env(safe-area-inset-bottom));min-height:82px;
+  padding:12px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  isolation:isolate;background:var(--surface);overflow:hidden;
+}
+body[data-page=index] .bottom-tabs button,body[data-page=admin] .staff-bottom-nav button {
+  position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:center;
+  flex:1 1 0;gap:0;width:auto;max-width:140px;min-width:48px;height:56px;min-height:56px;
+  padding:8px 10px;background:transparent;border:0;border-radius:999px;box-shadow:none;
+  color:var(--muted);font-size:14px;line-height:20px;
+  white-space:nowrap;transition:color 180ms ease-out;touch-action:manipulation;
+}
+body[data-page=index] .bottom-tabs button.active,body[data-page=admin] .staff-bottom-nav button.active,
+body[data-page=admin] .staff-bottom-nav button[data-direction=exit].active {
+  flex-grow:2.2;min-width:108px;max-width:220px;gap:8px;background:transparent;color:var(--nav-color);
+}
+body[data-page=index] .bottom-tabs button:hover,body[data-page=admin] .staff-bottom-nav button:hover,
+body[data-page=index] .bottom-tabs button:active,body[data-page=admin] .staff-bottom-nav button:active {background:transparent;color:var(--nav-color);}
+body[data-page=index] .bottom-tabs button svg,body[data-page=admin] .staff-bottom-nav button svg,
+body[data-page=index] .bottom-tabs button.active svg,body[data-page=admin] .staff-bottom-nav button.active svg {
+  flex:none;display:block;width:24px;height:24px;padding:0;box-sizing:border-box;
+  border-radius:0;background:transparent;color:inherit;
+}
+body[data-page=index] .bottom-tabs button>span,body[data-page=admin] .staff-bottom-nav button>span {
+  display:block;width:0;max-width:0;opacity:0;overflow:hidden;text-overflow:clip;white-space:nowrap;
+}
+body[data-page=index] .bottom-tabs button.active>span,body[data-page=admin] .staff-bottom-nav button.active>span {
+  width:auto;max-width:96px;opacity:1;
+}
+.tab-capsule {
+  position:absolute;z-index:0;pointer-events:none;height:48px;width:0;
+  border-radius:999px;background:var(--nav-soft);transform-origin:0 50%;
+}
+body[data-page=admin] .staff-bottom-nav {padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));}
+body[data-page=admin] .staff-bottom-nav button {max-width:120px;}
+body[data-page=admin] .staff-bottom-nav button.active {max-width:240px;}
+body[data-page=index]>.menu-island,body[data-page=admin]>.menu-island {
+  background:var(--surface);color:var(--highlight);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--overlay-shadow);
+}
+body[data-page=index]>.menu-island:hover,body[data-page=admin]>.menu-island:hover {background:var(--surface-secondary);}
+
+/* Menu titles and details open on the same neutral surface. */
+#appMenuDialog {color:var(--paragraph);}
+#appMenuDialog .app-menu-surface {background:var(--background);}
+#appMenuDialog .app-menu-scroll {inset:max(88px,calc(env(safe-area-inset-top) + 72px)) 0 0;scroll-padding-block:20px 32px;}
+#appMenuDialog .app-menu-content {
+  max-width:860px;min-height:100%;margin:0 auto;
+  padding:20px max(32px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));
+}
+#appMenuDialog .app-menu-content[data-view=root] {display:flex;flex-direction:column;justify-content:flex-start;padding-top:44px;}
+#appMenuDialog .app-menu-content>h1:not(.visually-hidden) {margin:0 0 24px;font-size:clamp(28px,4vw,40px);line-height:1.4;}
+#appMenuDialog .menu-title-list {display:grid;gap:4px;}
+#appMenuDialog .menu-title-link {
+  display:block;width:100%;min-height:60px;padding:12px 0;margin:0;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:transparent;color:var(--headline);box-shadow:none;text-align:left;
+  font-size:clamp(20px,3vw,28px);font-weight:700;line-height:1.5;letter-spacing:-.02em;white-space:normal;
+}
+#appMenuDialog .menu-root-list .menu-title-link {font-size:clamp(25px,4vw,36px);min-height:78px;}
+#appMenuDialog .menu-title-link:hover,#appMenuDialog .menu-title-link:active {background:var(--surface-secondary);}
+#appMenuDialog .menu-back {
+  position:fixed;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));
+  z-index:960;display:grid;place-items:center;width:52px;height:52px;min-height:52px;padding:12px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--highlight);box-shadow:none;
+}
+#appMenuDialog .menu-back svg {width:28px;height:28px;}
+#appMenuDialog .menu-back:hover,#appMenuDialog .menu-back:active,
+#appMenuDialog .menu-island:hover,#appMenuDialog .menu-island:active {background:var(--surface-secondary);}
+#appMenuDialog .menu-island {background:var(--surface);color:var(--highlight);border-radius:14px;box-shadow:none;}
+#appMenuDialog .app-menu-context {margin:0 0 28px;}
+#appMenuDialog .menu-guide-page {max-width:66ch;font-size:16px;line-height:1.85;}
+#appMenuDialog .menu-guide-page h3 {font-size:21px;margin-top:32px;margin-bottom:12px;}
+#appMenuDialog .menu-guide-page p {margin-bottom:20px;}
+#appMenuDialog .menu-guide-page ol {padding-left:1.5em;}
+#appMenuDialog .menu-guide-page li+li {margin-top:14px;}
+#appMenuDialog :is(.guide-qr-types,.guide-note,.guide-troubleshooting>div) {background:transparent;border-color:var(--line);}
+#appMenuDialog .guide-qr-types {padding:0;margin-bottom:28px;border-radius:0;}
+#appMenuDialog .guide-troubleshooting dt {font-weight:700;}
+#appMenuDialog .guide-troubleshooting dd {margin-top:8px;}
+#appMenuDialog .system-info {margin:0 0 32px;}
+#appMenuDialog .system-info>div {grid-template-columns:110px minmax(0,1fr);gap:20px;padding:16px 0;}
+#appMenuDialog .field {max-width:440px;}
+#appMenuDialog .menu-actions {max-width:440px;gap:16px;margin-top:28px;}
+#appMenuDialog .menu-actions :is(button,a.btn) {min-height:48px;}
+#appMenuDialog :focus-visible {outline:2px solid var(--highlight);outline-offset:3px;}
+#appMenuDialog h1:focus-visible {outline:none;}
+@media(max-width:700px) {
+  #appMenuDialog .app-menu-content {padding:12px 28px max(40px,env(safe-area-inset-bottom));}
+  #appMenuDialog .app-menu-content[data-view=root] {padding-top:28px;}
+  #appMenuDialog .system-info>div {grid-template-columns:88px minmax(0,1fr);gap:16px;}
+}
+@media(max-height:450px) {
+  #appMenuDialog .app-menu-content,#appMenuDialog .app-menu-content[data-view=root] {padding-top:0;}
+  #appMenuDialog .menu-root-list {gap:8px;}
+  #appMenuDialog .menu-root-list .menu-title-link {min-height:60px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-page=index] .bottom-tabs button,body[data-page=admin] .staff-bottom-nav button {transition:none;}
+}
+
+/* A directional affordance balances the two entry-level menu titles. */
+#appMenuDialog .menu-root-list .menu-title-link {display:flex;align-items:center;justify-content:space-between;gap:clamp(16px,5vw,24px);}
+#appMenuDialog .menu-root-list .menu-item-title {min-width:0;}
+#appMenuDialog .menu-root-list .menu-item-arrow {display:block;flex:none;width:24px;height:24px;margin-right:4px;color:var(--highlight);}

@@ -1,0 +1,299 @@
+/* Device sizes and printing. Keep this file last. */
+@media (max-width: 1100px) {
+  .workspace {
+    padding: 32px 24px;
+  }
+  .shell {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .sidebar {
+    padding: 24px 12px;
+  }
+  .sidebar button {
+    padding: 12px;
+    font-size: 11px;
+  }
+  .project-card {
+    padding: 24px;
+  }
+  .bar-row {
+    grid-template-columns: 130px minmax(0, 1fr) 60px;
+    gap: 14px;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --page-gutter: 20px;
+    --space: 18px;
+  }
+  .topbar {
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  .context {
+    max-width: 55vw;
+    font-size: 10px;
+  }
+  .topbar > .row {
+    max-width: 50%;
+    gap: 7px;
+  }
+  .topbar > .row .field {
+    min-width: 80px;
+  }
+  .topbar .small {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+  .wrap {
+    padding: 32px 20px 110px;
+  }
+  .hero {
+    padding: 4px 0 20px;
+    margin-bottom: 16px;
+  }
+  .grid.two,
+  [data-page="admin"] #manualPanel > .grid {
+    grid-template-columns: 1fr;
+  }
+  .section-head {
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .card,
+  .metric {
+    padding: 24px;
+  }
+  .shell {
+    display: block;
+  }
+  .sidebar {
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: auto;
+    position: relative;
+    z-index: 8;
+  }
+  .sidebar nav {
+    position: static;
+    flex-direction: row;
+    min-width: max-content;
+  }
+  .sidebar button {
+    white-space: nowrap;
+    padding: 10px 12px;
+  }
+  .sidebar button.active {
+    box-shadow: inset 0 -2px var(--highlight);
+  }
+  .workspace {
+    padding: 28px 20px;
+  }
+  .bottom-tabs {
+    bottom: 14px;
+    padding: 5px;
+  }
+  .bottom-tabs button {
+    font-size: 11px;
+    padding: 12px 13px;
+  }
+  .reader {
+    padding: 24px;
+  }
+  .tv {
+    padding: 24px;
+  }
+  .tv-grid {
+    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tv-card {
+    padding: 24px;
+    min-height: 360px;
+  }
+  .tv-card .big {
+    font-size: 88px;
+  }
+  .tv-card .meta {
+    font-size: 12px;
+  }
+  .tv-card > p:last-of-type {
+    font-size: 16px;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --page-gutter: 16px;
+  }
+  body {
+    font-size: 13px;
+  }
+  .topbar {
+    position: relative;
+    padding: 16px;
+    align-items: flex-start;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand span {
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+  }
+  .topbar > .row {
+    flex-shrink: 1;
+  }
+  .context {
+    max-width: 100%;
+    font-size: 9px;
+  }
+  .wrap {
+    padding: 28px 16px 100px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .hero .eyebrow {
+    font-size: 9px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .card,
+  .metric {
+    padding: 22px;
+  }
+  .section-head {
+    flex-direction: column;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  .project-card h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .project-card .big {
+    font-size: 66px;
+  }
+  .project-card .actions {
+    padding-top: 10px;
+  }
+  .bottom-tabs {
+    width: calc(100% - 24px);
+    bottom: 12px;
+  }
+  .bottom-tabs button {
+    font-size: 10px;
+    padding: 12px 5px;
+    min-height: 42px;
+  }
+  .meta {
+    gap: 14px;
+  }
+  .workspace {
+    padding: 24px 16px;
+  }
+  .bar-row {
+    grid-template-columns: 100px minmax(0, 1fr) 48px;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .queue-chart-controls .row {
+    align-items: stretch;
+  }
+  .queue-chart-controls .field {
+    min-width: 0;
+    flex: 1;
+  }
+  .queue-chart-controls select {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  .queue-chart-legend {
+    gap: 10px 14px;
+    font-size: 10px;
+  }
+  .queue-chart-card {
+    padding: 18px;
+  }
+  .queue-time-scroll {
+    border-radius: 8px;
+  }
+  .paper-ticket-number {
+    font-size: clamp(40px, 13vw, 70px);
+  }
+  .paper-receipt {
+    padding: 22px 14px;
+  }
+  #manualPanel .card .row {
+    align-items: flex-start;
+  }
+  .scan-result-fixed {
+    top: 10px;
+  }
+  .reader {
+    padding: 22px;
+  }
+  .login {
+    margin: 28px 16px;
+    padding: 28px;
+    max-width: none;
+  }
+  .wrap .login {
+    margin: 0;
+  }
+  .tv {
+    padding: 20px;
+  }
+  .tv .topbar {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tv .brand {
+    font-size: 22px;
+  }
+  .tv .context {
+    font-size: 10px;
+  }
+  .tv .clock {
+    font-size: 23px;
+  }
+  .tv-grid {
+    grid-template-columns: 1fr;
+  }
+  .tv-card .big {
+    font-size: 110px;
+  }
+  #toast {
+    right: 16px;
+    bottom: 88px;
+  }
+  dialog {
+    padding: 24px;
+  }
+}
+@media print {
+  .topbar,
+  .sidebar,
+  button,
+  .bottom-tabs,
+  #toast {
+    display: none !important;
+  }
+  body,
+  .tv {
+    background: var(--surface);
+  }
+  .card {
+    break-inside: avoid;
+  }
+  .qr {
+    width: 180px;
+  }
+}

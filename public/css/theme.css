@@ -1,0 +1,97 @@
+/* Material 3 surface, outline and state roles. Navigation supplies the active accent. */
+:root {
+  --background: #f7f2fa;
+  --surface: #ffffff;
+  --surface-secondary: #ece6f0;
+  --surface-hover: #e6e0e9;
+  --headline: #1d1b20;
+  --paragraph: #322f37;
+  --muted: #49454f;
+  --line: #cac4d0;
+  --line-subtle: #e6e0e9;
+  --line-strong: #79747e;
+  --on-accent: #ffffff;
+  --success: #6750a4;
+  --warning: #815013;
+  --danger: #a32b34;
+  --toast-background: #322f35;
+  --toast-text: #ffffff;
+
+  --highlight: var(--nav-color, #6750a4);
+  --button: var(--highlight);
+  --button-text: var(--on-accent);
+  --accent-soft: color-mix(in srgb, var(--highlight) 9%, var(--surface));
+  --stroke: var(--headline);
+  --tertiary: var(--danger);
+  --pink-soft: var(--surface-secondary);
+  --tile-blue: var(--accent-soft);
+  --tile-mint: var(--surface-secondary);
+  --tile-amber: var(--surface-secondary);
+  --tile-pink: var(--surface-secondary);
+  --nav-surface: var(--surface);
+  --tile-shadow: 0 1px 2px #10131b0a;
+  --overlay-shadow: 0 4px 16px #10131b1a, 0 1px 3px #10131b12;
+  --radius: 20px;
+  --radius-small: 10px;
+  --content-width: 1240px;
+  --page-gutter: 32px;
+  --space: 20px;
+  --font-ui: "Noto Sans JP", system-ui, sans-serif;
+  --font-number: system-ui, "Noto Sans JP", sans-serif;
+  --ink: var(--headline);
+  --paper: var(--surface);
+  --green: var(--highlight);
+  --amber: var(--highlight);
+  --cupertino-pane-background: var(--surface);
+  --cupertino-pane-color: var(--headline);
+  --cupertino-pane-move-background: var(--line-strong);
+
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  color-scheme: light;
+  color: var(--paragraph);
+  background: var(--background);
+  scrollbar-color: var(--line-strong) var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance=light]) {
+    --background: #141218;
+    --surface: #211f26;
+    --surface-secondary: #2b2930;
+    --surface-hover: #36343b;
+    --headline: #f5eff7;
+    --paragraph: #e6e0e9;
+    --muted: #cac4d0;
+    --line: #49454f;
+    --line-subtle: #36343b;
+    --line-strong: #938f99;
+    --on-accent: #19161f;
+    --success: #d0bcff;
+    --warning: #f0c381;
+    --danger: #ffa7ad;
+    --toast-background: #eef0f4;
+    --toast-text: #322f35;
+    color-scheme: dark;
+  }
+}
+
+:root[data-appearance=dark] {
+  --background: #141218;
+  --surface: #211f26;
+  --surface-secondary: #2b2930;
+  --surface-hover: #36343b;
+  --headline: #f5eff7;
+  --paragraph: #e6e0e9;
+  --muted: #cac4d0;
+  --line: #49454f;
+  --line-subtle: #36343b;
+  --line-strong: #938f99;
+  --on-accent: #19161f;
+  --success: #d0bcff;
+  --warning: #f0c381;
+  --danger: #ffa7ad;
+  --toast-background: #eef0f4;
+  --toast-text: #322f35;
+  color-scheme: dark;
+}

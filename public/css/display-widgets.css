@@ -1,0 +1,200 @@
+/* Signage uses large numbers and quiet surfaces for reading at a distance. */
+body[data-page=display] .tv {
+  min-height:100dvh;padding:88px 24px 20px;gap:16px;
+  background:var(--background);color:var(--headline);
+}
+body[data-page=display] .tv>.utility-dock {
+  position:fixed;inset:16px 24px auto auto;z-index:100;width:max-content;max-width:calc(100vw - 32px);
+  min-height:44px;gap:16px;padding:4px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);box-shadow:var(--tile-shadow);overflow:visible;
+}
+body[data-page=display] .utility-dock>button {min-height:40px;min-width:0;padding:8px 12px;font-size:13px;}
+body[data-page=display] .utility-dock>.dock-menu {flex-direction:row;gap:8px;}
+body[data-page=display] .utility-dock .dock-menu svg {width:20px;height:20px;}
+body[data-page=display] .utility-dock .clock {font-size:18px;line-height:24px;letter-spacing:0;color:var(--headline);}
+body[data-page=display] .tv > .wait-legend {font-size:clamp(.8125rem,1.1vw,1rem);}
+body[data-page=display] .tv-grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));
+  grid-auto-rows:1fr;align-items:stretch;gap:24px;margin:0;flex:1;
+}
+body[data-page=display] .tv-card {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"heading heading" "wait counts" "calls calls" "next next";
+  grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start;gap:24px;
+  min-width:0;min-height:0;padding:36px;border:2px solid var(--wait-edge);border-radius:20px;
+  background:var(--surface);color:var(--headline);box-shadow:var(--tile-shadow);
+}
+body[data-page=display] .tv-project-heading {grid-area:heading;min-width:0;}
+body[data-page=display] .tv-project-heading h2 {font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:0 0 8px;color:inherit;text-wrap:balance;}
+body[data-page=display] .tv-project-heading p {font-size:18px;line-height:1.5;margin:0;color:var(--muted);}
+body[data-page=display] .tv-wait-stat {grid-area:wait;align-self:center;}
+body[data-page=display] .tv-wait-label {font-size:18px;line-height:26px;margin:0 0 4px;color:var(--muted);}
+body[data-page=display] .tv-card .big {font-size:96px;line-height:1.05;font-weight:700;letter-spacing:-.03em;margin:0;color:inherit;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+body[data-page=display] .tv-card .big small {font-size:24px;font-weight:400;letter-spacing:0;color:inherit;}
+body[data-page=display] .tv-counts {grid-area:counts;align-self:center;justify-self:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0;}
+body[data-page=display] .tv-counts dt {font-size:16px;line-height:24px;color:var(--muted);}
+body[data-page=display] .tv-counts dd {font-size:36px;line-height:1.25;font-weight:700;margin:8px 0 0;font-variant-numeric:tabular-nums;white-space:nowrap;}
+body[data-page=display] .tv-counts small {font-size:16px;font-weight:400;margin-left:4px;color:inherit;}
+body[data-page=display] .tv-calling {grid-area:calls;align-self:start;margin:0;padding-top:24px;border-top:1px solid var(--line);min-width:0;}
+body[data-page=display] .tv-call-heading {display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+body[data-page=display] .tv-calling h3 {font-size:20px;font-weight:700;line-height:28px;margin:0;letter-spacing:0;color:inherit;}
+body[data-page=display] .tv-call-total {font-size:14px;line-height:20px;padding:4px 10px;border-radius:6px;background:var(--surface-secondary);color:var(--muted);}
+body[data-page=display] .tv-call-ids {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:20px 24px;align-items:start;}
+body[data-page=display] .tv-call-ids strong {display:block;width:100%;max-width:none;min-width:0;font-family:var(--font-number);font-size:64px;line-height:1.1;letter-spacing:-.02em;color:var(--highlight);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body[data-page=display] .tv-id-prefix {display:block;font-size:20px;font-weight:400;line-height:28px;letter-spacing:0;margin-bottom:6px;}
+body[data-page=display] .tv-id-number {display:block;}
+body[data-page=display] .tv-call-empty {grid-column:1/-1;font-size:20px;line-height:1.6;color:var(--muted);}
+body[data-page=display] .tv-card>.tv-next {grid-area:next;align-self:end;font-size:16px;line-height:24px;margin:0;color:var(--muted);overflow-wrap:anywhere;}
+body[data-page=display] .tv #connection {font-size:12px;line-height:20px;margin:0;align-self:flex-end;}
+body[data-page=display] .tv>.notice {margin:0;font-size:18px;}
+@media(min-width:1000px) {
+  body[data-page=display] .tv-grid[data-count="1"] {grid-template-columns:minmax(0,1fr);}
+  body[data-page=display] .tv-grid[data-count="1"] .tv-card {
+    grid-template-areas:"heading heading" "wait calls" "counts calls" "next next";
+    grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto 1fr auto auto;
+    padding:52px;gap:32px 64px;
+  }
+  body[data-page=display] .tv-grid[data-count="1"] .tv-calling {border:0;padding:0;align-self:center;}
+  body[data-page=display] .tv-grid[data-count="1"] .tv-counts {justify-self:start;gap:48px;}
+  body[data-page=display] .tv-grid[data-count="1"] .big {font-size:144px;}
+  body[data-page=display] .tv-grid[data-count="1"] .tv-call-ids strong {font-size:96px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) {grid-template-columns:repeat(2,minmax(0,1fr));}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .tv-card {padding:28px;gap:16px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) h2 {font-size:26px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .big {font-size:64px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .tv-calling {padding-top:16px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .tv-call-heading {margin-bottom:12px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .tv-call-ids strong {font-size:48px;}
+  body[data-page=display] .tv-grid:is([data-count="3"],[data-count="4"]) .tv-id-prefix {font-size:16px;line-height:24px;margin-bottom:2px;}
+}
+@media(min-width:1500px) {
+  body[data-page=display] .tv-grid[data-count="3"] {grid-template-columns:repeat(3,minmax(0,1fr));}
+  body[data-page=display] .tv-grid[data-count="3"] .tv-card {padding:36px;gap:24px;}
+  body[data-page=display] .tv-grid[data-count="3"] .big {font-size:clamp(64px,5vw,96px);}
+  body[data-page=display] .tv-grid[data-count="3"] .tv-calling {align-self:stretch;display:flex;flex-direction:column;justify-content:center;}
+  body[data-page=display] .tv-grid[data-count="3"] .tv-call-ids strong {font-size:clamp(48px,3.6vw,72px);}
+}
+@media(max-width:999px) {
+  body[data-page=display] .tv {padding:80px 16px 16px;}
+  body[data-page=display] .tv-grid {gap:16px;}
+  body[data-page=display] .tv-card {padding:28px;gap:24px;border-radius:var(--radius);}
+  body[data-page=display] .tv-project-heading h2 {font-size:28px;}
+  body[data-page=display] .tv-counts {gap:20px;}
+  body[data-page=display] .tv-card .big {font-size:72px;}
+  body[data-page=display] .tv-counts dd {font-size:28px;}
+  body[data-page=display] .tv-call-ids strong {font-size:56px;}
+}
+@media(max-width:500px) {
+  body[data-page=display] .tv>.utility-dock {inset:12px 16px auto auto;gap:8px;padding:4px 8px;}
+  body[data-page=display] .utility-dock>button {padding:8px;}
+  body[data-page=display] .utility-dock .clock {font-size:16px;}
+  body[data-page=display] .tv-counts {gap:16px;}
+  body[data-page=display] .tv-counts dt,body[data-page=display] .tv-counts small {font-size:14px;}
+  body[data-page=display] .tv-card .big {font-size:64px;}
+  body[data-page=display] .tv-call-ids {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;}
+  body[data-page=display] .tv-call-ids strong {font-size:48px;}
+  body[data-page=display] .tv-id-prefix {font-size:16px;line-height:24px;}
+}
+
+/* Multi-project displays give the wait estimate the most space. */
+body[data-page=display] .tv-grid--overview {
+  grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));
+  gap:clamp(10px,1.05vw,20px);
+}
+body[data-page=display] .tv-grid--overview .tv-card {
+  grid-template-areas:"heading" "wait" "counts" "calls" "next";
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  gap:clamp(6px,1.1dvh,14px);
+  padding:clamp(20px,2.9dvh,32px) clamp(20px,1.6vw,32px);
+  border-radius:var(--radius);
+}
+body[data-page=display] .tv-grid--overview .tv-project-heading {
+  font-size:clamp(1.0625rem,1.5vw,1.75rem);line-height:1.25;
+}
+body[data-page=display] .tv-grid--overview .tv-project-heading h2 {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:inherit;line-height:inherit;margin:0 0 3px;
+}
+body[data-page=display] .tv-grid--overview .tv-project-heading p {
+  font-size:clamp(.75rem,1vw,1rem);line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body[data-page=display] .tv-grid--overview .big {
+  display:flex;align-items:baseline;gap:.14em;
+  font-size:clamp(2.25rem,4vw,4.75rem);
+}
+body[data-page=display] .tv-grid--overview .big small {
+  font-size:clamp(.875rem,1.2vw,1.25rem);white-space:nowrap;
+}
+body[data-page=display] .tv-grid--overview .tv-counts {
+  display:flex;flex-wrap:wrap;justify-self:stretch;gap:2px clamp(8px,1vw,20px);
+}
+body[data-page=display] .tv-grid--overview .tv-counts>div {
+  display:flex;align-items:baseline;gap:4px;
+}
+body[data-page=display] .tv-grid--overview .tv-counts :is(dt,small) {
+  font-size:clamp(.75rem,1vw,1rem);line-height:1.3;
+}
+body[data-page=display] .tv-grid--overview .tv-counts dd {
+  font-size:clamp(.875rem,1.2vw,1.25rem);margin:0;
+}
+body[data-page=display] .tv-grid--overview .tv-counts small {margin-left:2px;}
+body[data-page=display] .tv-grid--overview .tv-calling {
+  display:flex;flex-direction:column;align-self:stretch;min-block-size:0;
+  padding-top:clamp(6px,1dvh,14px);
+}
+body[data-page=display] .tv-grid--overview .tv-call-heading {gap:8px;margin-bottom:4px;}
+body[data-page=display] .tv-grid--overview .tv-calling h3 {
+  font-size:clamp(.8125rem,1.15vw,1.125rem);line-height:1.4;
+}
+body[data-page=display] .tv-grid--overview .tv-call-total {
+  padding:1px 6px;font-size:clamp(.75rem,.9vw,.875rem);line-height:1.4;
+}
+body[data-page=display] .tv-grid--overview .tv-call-ids {
+  display:flex;flex-wrap:wrap;align-content:start;gap:3px 12px;
+  min-block-size:0;max-block-size:clamp(2.5rem,8dvh,5.5rem);overflow:auto;
+}
+body[data-page=display] .tv-grid--overview .tv-call-ids strong {
+  width:auto;max-width:100%;font-size:clamp(1.125rem,1.65vw,2rem);line-height:1.25;
+}
+body[data-page=display] .tv-grid--overview :is(.tv-id-prefix,.tv-id-number) {
+  display:inline;font-size:inherit;line-height:inherit;margin:0;
+}
+body[data-page=display] .tv-grid--overview .tv-id-prefix {font-size:.72em;}
+body[data-page=display] .tv-grid--overview :is(.tv-call-empty,.tv-next) {
+  font-size:clamp(.75rem,1vw,1rem);line-height:1.4;
+}
+@media(min-width:1000px) {
+  body[data-page=display] .tv:has(.tv-grid--overview) {
+    padding-block:16px 12px;gap:12px;
+  }
+  body[data-page=display] .tv:has(.tv-grid--overview)>.wait-legend {
+    order:-1;min-block-size:50px;margin-inline-end:310px;
+  }
+  body[data-page=display] .tv:has(.tv-grid--overview)>.notice {
+    padding:8px 12px;font-size:clamp(.875rem,1.2vw,1.125rem);line-height:1.5;
+  }
+  body[data-page=display] .tv-grid--overview {
+    grid-template-columns:repeat(var(--signage-columns,5),minmax(0,1fr));
+    grid-auto-rows:minmax(252px,1fr);
+  }
+  body[data-page=display] .tv-grid--overview .tv-project-heading {
+    min-block-size:calc(2lh + 3px + clamp(.75rem,1vw,1rem) * 1.4);
+  }
+  body[data-page=display] .tv-grid--overview:is([data-count="5"],[data-count="6"]) {--signage-columns:3;}
+  body[data-page=display] .tv-grid--overview:is([data-count="7"],[data-count="8"]) {--signage-columns:4;}
+}
+@media(min-width:1000px) and (min-height:700px) {
+  body[data-page=display] .tv:has(.tv-grid--overview):not(:has(.tv-grid--overview > :nth-child(11))) {
+    block-size:100dvh;
+  }
+  body[data-page=display] .tv-grid--overview:not(:has(> :nth-child(11))) {min-block-size:0;}
+}
+@media(min-width:1000px) and (max-height:800px) {
+  body[data-page=display] .tv:has(.tv-grid--overview) {padding-block:12px 8px;gap:10px;}
+  body[data-page=display] .tv:has(.tv-grid--overview)>.wait-legend {min-block-size:48px;}
+  body[data-page=display] .tv-grid--overview .tv-card {gap:6px;padding:16px clamp(16px,1.6vw,22px);}
+  body[data-page=display] .tv-grid--overview .tv-project-heading {font-size:clamp(1rem,1.5vw,1.375rem);}
+  body[data-page=display] .tv-grid--overview .big {font-size:clamp(2.25rem,min(4vw,6.5dvh),3.5rem);}
+}

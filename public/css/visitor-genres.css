@@ -1,0 +1,42 @@
+.congestion-filters {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+.congestion-filters button {min-height:44px;max-width:100%;padding:8px 15px;color:var(--paragraph);overflow-wrap:anywhere;}
+.congestion-filters button[aria-pressed=true] {border-color:color-mix(in srgb,var(--highlight) 42%,var(--line));background:var(--accent-soft);color:var(--highlight);}
+.congestion-filters button:focus-visible {outline-offset:2px;}
+.congestion-genre {margin:0 0 28px;}
+.congestion-genre[hidden] {display:none;}
+#visitorBody > .wait-legend {margin-bottom:18px;}
+.rail-heading {display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px;}
+.rail-heading h2 {font-size:clamp(1.125rem,2vw,1.5rem);line-height:1.4;margin:0;overflow-wrap:anywhere;}
+.rail-controls {display:flex;align-items:center;gap:4px;}
+.rail-controls button {min-width:44px;min-height:44px;padding:4px 8px;color:var(--muted);}
+.rail-controls [data-step] {font-size:22px;line-height:1;}
+.rail-controls [data-motion] {font-size:13px;}
+.congestion-genre .splide {visibility:visible;min-width:0;}
+.congestion-genre .splide__list {align-items:stretch;}
+.congestion-genre .splide__slide {width:min(100%,clamp(180px,60vw,254px));height:auto;}
+.congestion-genre .splide__slide:only-child {width:min(100%,360px);}
+.congestion-genre .project-card {
+  min-height:0;
+  height:100%;
+  padding:clamp(20px,2.4vw,30px) clamp(18px,2.2vw,28px);
+  border:2px solid var(--wait-edge);
+}
+.congestion-genre .project-image {width:100%;height:auto;aspect-ratio:16/9;max-height:132px;object-fit:cover;margin-bottom:12px;}
+.congestion-genre .project-card h3 {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  margin:0;
+  font-size:clamp(1.0625rem,1.8vw,1.3125rem);
+  line-height:1.45;
+}
+.project-location {color:var(--muted);font-size:.8rem;line-height:1.5;margin:4px 0 0;overflow-wrap:anywhere;}
+.congestion-genre .project-card .big {font-size:clamp(1.75rem,5vw,2.75rem);margin:16px 0 0;}
+.congestion-genre .project-card .meta {margin:11px 0 0;gap:3px 8px;}
+.project-call {margin:8px 0 0;color:var(--muted);font-size:.8125rem;line-height:1.55;}
+.project-call strong {color:var(--headline);font-variant-numeric:tabular-nums;}
+.project-call strong span {display:inline-block;max-inline-size:100%;vertical-align:top;}
+.congestion-genre .project-card .actions {padding-top:16px;}
+.congestion-genre .project-card .actions button {min-height:44px;}

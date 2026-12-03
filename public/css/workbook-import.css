@@ -1,0 +1,24 @@
+.workbook-import-entry {display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
+.workbook-import-entry p {max-width:66ch;margin:4px 0 0;}
+.legacy-pin-import {margin:16px 0;}
+.legacy-pin-import summary,.import-coordinate-settings summary {cursor:pointer;font-weight:700;padding:10px 0;}
+.legacy-pin-import[open] summary {margin-bottom:10px;}
+.workbook-import {display:grid;gap:16px;}
+.workbook-import p {max-width:72ch;margin:0;}
+.workbook-import fieldset {display:grid;gap:8px;padding:12px 16px 16px;border:1px solid var(--line);border-radius:12px;min-width:0;margin:0 0 16px;}
+.workbook-import legend {font-weight:700;padding-inline:6px;}
+.workbook-import .check {min-height:44px;margin:0;}
+.workbook-import-counts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+.workbook-import-counts>div {display:grid;gap:4px;padding:12px 16px;align-content:center;line-height:1.4;}
+.workbook-import-counts>div+div {border-inline-start:1px solid var(--line);}
+.workbook-import-counts strong {font-size:1.5rem;font-variant-numeric:tabular-nums;}
+.workbook-import-counts span {color:var(--muted);}
+#workbookErrors[role="alert"] {padding:12px 16px;margin-bottom:16px;border-inline-start:3px solid var(--danger);border-radius:var(--radius-small);background:var(--surface-secondary);color:var(--danger);}
+#workbookErrors h3 {margin:0;}
+.workbook-import-notes {margin:0 0 16px;padding-inline-start:1.25em;}
+.workbook-import-footer {justify-content:flex-end;}
+.workbook-import-examples {display:grid;grid-template-columns:max-content 1fr;gap:12px 16px;margin:0;}
+.workbook-import-examples dt {font-weight:700;}
+.workbook-import-examples dd {margin:0;min-width:0;overflow-wrap:anywhere;}
+.agenda-event-top {flex-wrap:wrap;}
+@media (max-width:550px){.workbook-import-counts{grid-template-columns:repeat(2,minmax(0,1fr));}.workbook-import-counts>div:nth-child(3){border-inline-start:0;}.workbook-import-counts>div:nth-child(n+3){border-top:1px solid var(--line);}.workbook-import-footer{justify-content:stretch;}.workbook-import-footer button{flex:1 1 auto;}}
