@@ -29,7 +29,7 @@ export function mountGenreRails(body) {
       const hasMore = root.classList.contains('is-overflow');
       controls.hidden = !hasMore;
       toggle.textContent = enabled() ? '一時停止' : '自動再生';
-      toggle.setAttribute('aria-label', section.querySelector('h2').textContent + 'の自動スクロールを' + (enabled() ? '停止' : '開始'));
+      toggle.setAttribute('aria-label', toggle.textContent+' · '+section.querySelector('h2').textContent + 'の自動スクロールを' + (enabled() ? '停止' : '開始'));
       const reading = root.contains(document.activeElement) ||
         (matchMedia('(hover: hover)').matches && root.matches(':hover'));
       if (visible && hasMore && enabled() && !document.hidden && !reading) rail.Components.AutoScroll.play();

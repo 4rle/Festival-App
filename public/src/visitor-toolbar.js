@@ -23,8 +23,8 @@ export function mountVisitorToolbar({ projects, openProject, openEvent, openTick
     const found = text => normalize(text).includes(query);
     const canSearch = Boolean(!S.preview && S.public?.settings?.allowSearch);
     const tickets = canSearch ? [...new Set([...S.knownIds,...S.tickets.map(t=>t.id)])].filter(found).slice(0,3).map(id => ({label:id,type:'整理券',run:()=>openTicket(id)})) : [];
-    const lookup = canSearch && (!query || /^(?:[a-z0-9-]+-)?\d+$/i.test(query)) && !tickets.some(t=>normalize(t.label)===query)
-      ? [{label:query ? input.value.trim() : '整理券番号で検索',type:'番号検索',run:()=>openTicket(query.toUpperCase())}] : [];
+    const lookup = canSearch && (!query || /^(?:[a-z0-9_-]+-)?\d+$/i.test(query)) && !tickets.some(t=>normalize(t.label)===query)
+      ? [{label:query ? input.value.trim() : '整理券番号で検索',type:'番号検索',run:()=>openTicket(query)}] : [];
     const venues = projects().filter(p=>found([p.name,p.room,p.category].join(' '))).slice(0,4)
       .map(p=>({label:p.name,type:'企画',run:()=>openProject(p.id)}));
     const events = list(S.content.timetable).filter(e=>found([e.name,e.place,e.date].join(' '))).slice(0,4)

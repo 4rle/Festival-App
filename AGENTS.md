@@ -4,7 +4,17 @@
 
 このファイルはプロジェクト直下の運用・実装仕様である。自動読み込みで末尾が省略されたときは、目次から担当画面と「4」「5」をファイル本体で参照する。
 
-対象は `festival-service` v4.14.2。2026-11-21 にアプリ本体のソース、設定、テストと既存の検証記録を照合した。受付を準備する人は「2 → 3.4 → 3.3」、画面を変更する人は「1 → 3 → 5」、データを変更する人は「4」を読む。
+対象は `festival-service` v4.15.0。2026-12-05 の変更点を優先する。
+
+- 初回の本番反映では公開とURL固定を明示する。緊急停止は既存券の処理にも影響する。編集途中で閉じると破棄確認が出る。
+- 専用入力は送信と方向変更で消去する。メニュー・ダイアログ・非表示時はカメラを停止する。再開時は一度空の枠を見せてから券を提示する。
+- 発券可否はFunctionsの受付判定を共有する。運用中に通信が途切れた場合は更新停止表示から再試行し、結果不明の操作は照会する。
+- 紙券は小文字と下線を含む番号にも対応。時間割は会場の当日を優先し、地図は密集時のラベルを省く。掲示は10企画ずつ、枠内に収まらない番号は自動で切り替える。
+- 開発時は `npm.cmd run dev` で起動する。既存データを保持し、ローカルの2つのDB名に同じルールを適用する専用設定を起動時に生成する。起動中の場合は一度終了して再起動する。生成設定は本番配信には使用しない。
+- 配信時はHostingとFunctionsを一緒に更新する。旧Functionsでは新しい発券可否が返らないため、Functionsを先に反映する。
+- 紹介サイトとアプリ内ブログの同期方法は紹介サイトのREADMEを参照する。
+
+以下は初版の調査記録を含む。2026-11-21 にアプリ本体のソース、設定、テストと既存の検証記録を照合した。受付を準備する人は「2 → 3.4 → 3.3」、画面を変更する人は「1 → 3 → 5」、データを変更する人は「4」を読む。
 
 | 調べたいこと | 参照先 |
 |---|---|
@@ -89,7 +99,7 @@ npm.cmd run dev
 - [build.cjs](scripts/build.cjs) がesbuildでESMをバンドル・圧縮する。ターゲットは `chrome110`。アプリとSheetJSの入口は別。Firebase SDK 12.17.1、Leaflet 1.9.4、CupertinoPane 1.5.4、Splide 4.1.4／Auto Scroll 0.5.3、jsQR、qrcode、Noto Sans JPなどを同梱する。
 - [start-emulators.cjs](scripts/start-emulators.cjs) がJavaを検査し、同梱CLI 15.30.1で `demo-nisui-local` を起動する。`firebase init` や再度のサービス選択は不要。`public/app.js` が無い時だけ自動ビルドするので、ソース編集後は自分で `npm.cmd run build` を行い、画面を再読込みする。
 - 起動完了は `All emulators ready!` と各ポートで確認する。ターミナルは開いたままにする。`Ctrl+C` で正常終了し、`--export-on-exit=./emulator-data` の完了を待つ。次回は `firebase-export-metadata.json` があれば自動でimportする。
-- ランチャーのCLI引数は `emulators:start --project demo-nisui-local --config firebase.json --only auth,database,functions,hosting --export-on-exit=./emulator-data`。ランチャーはさらに30秒ごとにエミュレータ限定の `localTick` を呼ぶ。
+- ランチャーのCLI引数は `emulators:start --project demo-nisui-local --config .firebase-local.generated.json --only auth,database,functions,hosting --export-on-exit=./emulator-data`。ランチャーはさらに30秒ごとにエミュレータ限定の `localTick` を呼ぶ。
 
 | サービス | 接続先 | 主な確認 |
 |---|---|---|

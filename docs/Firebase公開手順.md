@@ -2,6 +2,14 @@
 
 公開先は **festival（festival-a4dbf）** です。2026年12月4日にWebアプリの登録、匿名・メールとパスワード・Googleの認証設定、Realtime Databaseのルール反映を完了しました。端末内の練習用データやテスト用のパスワードは公開されません。
 
+## Hostingだけを先に公開する場合
+
+課金設定前は、案内記事と画面見本を公開できます。各入口は「公開準備中」と表示され、ログイン、発券、待ち時間の取得は行いません。通常のローカル画面はそのまま使えます。
+
+`npm.cmd run build` の後、`node scripts/prepare-hosting.cjs ../festival-preview` を実行します。出力先には新しいフォルダを指定してください。生成したフォルダの中から `firebase deploy --only hosting --project festival-a4dbf --config firebase.json` で配信します。すでに稼働している受付サイトにこの準備画面を上書きしないでください。
+
+正式に開始するときは下記の通常公開手順を使います。Functions と通常版の Hosting が反映されると、同じ URL でアプリを開けます。準備画面を個別に削除する必要はありません。
+
 ## 1. 費用を確認する
 
 [Firebase コンソール](https://console.firebase.google.com/project/festival-a4dbf/overview) でプロジェクト名を確認します。Cloud Functionsの公開にはBlazeが必要です。課金を開始するかどうかは保護者または学校の担当者と決め、契約と支払いの設定はその方にお願いしてください。決まるまではローカルで練習できます。

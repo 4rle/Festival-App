@@ -90,10 +90,22 @@ async function run() {
         festivalId: f,
         projectId: "A",
         ticketId: ticket.id,
-        operation: "exit",
+        operation: "cancel",
         requestId: randomUUID(),
       }),
-    /自分/,
+    /自分の整理券/,
+  );
+  await rejects(
+    () => visitor("ownAction", {
+      projectId: "A", ticketId: ticket.id, operation: "exit", requestId: randomUUID(),
+    }),
+    /係員/,
+  );
+  await rejects(
+    () => api(u2.idToken, "ownAction", {
+      festivalId: f, projectId: "A", ticketId: ticket.id, operation: "exit", requestId: randomUUID(),
+    }),
+    /係員/,
   );
   await rejects(
     () =>
@@ -104,9 +116,16 @@ async function run() {
       }),
     /整理券/,
   );
-  ok("他管理者・他来場者・無効QRを拒否");
-  const forbidden = await dbGet("v4", u.idToken);
-  assert.equal(forbidden.status, 401);
+  ok("他管理者・他人の券の取消・来場者による退場・無効QRを拒否");
+  // Verify the emulator namespace actually contains our fixture before checking denial.
+  const local = "http://127.0.0.1:9000/v4/festivals.json?shallow=true&ns=demo-nisui-local";
+  const fixture = await fetch(local, { headers: { Authorization: "Bearer owner" }, redirect: "error" });
+  assert.equal(fixture.status, 200);
+  assert.equal((await fixture.json())?.[f], true, "テスト対象DBに作成した文化祭がありません");
+  for (const token of [undefined, u.idToken]) {
+    assert.equal((await dbGet("v4", token)).status, 401);
+    assert.equal((await dbGet(`v4/festivals/${f}`, token)).status, 401);
+  }
   ok("親パスから下書き・他校内部情報を読めない");
   m = await owner("monitor");
   ops = structuredClone(m.ops);
@@ -146,12 +165,17 @@ async function run() {
     operation: "hold",
     requestId: randomUUID(),
   });
-  await staffApi("ticketAction", {
-    ticketId: pending.ticket.id,
-    operation: "enter",
-    requestId: randomUUID(),
+  const enterPending = () => staffApi("ticketAction", {
+    ticketId: pending.ticket.id, operation: "enter", requestId: randomUUID(),
   });
-  ok("待機→保留→呼出し前入場");
+  await rejects(enterPending, /まだ呼び出し中ではありません/);
+  await scan("exit");
+  await rejects(() => staffApi("call", { ticketIds: [pending.ticket.id], requestId: randomUUID() }), /0枠/);
+  await staffApi("ticketAction", { ticketId: paper.ticket.id, operation: "exit", requestId: randomUUID() });
+  await staffApi("call", { ticketIds: [pending.ticket.id], requestId: randomUUID() });
+  await enterPending();
+  assert.equal((await staffApi("queue")).status.inside, 1);
+  ok("保留中の入場を拒否し、空き枠への呼び出し後に入場");
   m = await owner("monitor");
   ops = structuredClone(m.ops);
   ops.permissions.enterBeforeCall = false;
@@ -164,7 +188,7 @@ async function run() {
         immediate: true,
         requestId: randomUUID(),
       }),
-    /呼出し前|定員/,
+    /まだ呼び出し中ではありません|定員/,
   );
   ok("Monitorの権限変更が係員の古い要求に適用");
   const draft = structuredClone(m.draft.content);
@@ -198,7 +222,7 @@ async function run() {
     /停止/,
   );
   await staffApi("ticketAction", {
-    ticketId: paper.ticket.id,
+    ticketId: pending.ticket.id,
     operation: "exit",
     requestId: randomUUID(),
   });

@@ -1,18 +1,24 @@
-import {S,$,esc,api,uid} from './client.js';
+import {S,$,esc,api,uid,link} from './client.js';
 
 // A separate dialog preserves the edit form and its image preview on cancellation.
-export function approveChanges(title,summary,{live=false}={}) {
+export function approveChanges(title,summary,{live=false,settings=false,action='反映する'}={}) {
+  const first=(live||S.env==='live') && (settings||live) && S.monitor?.meta?.publication==='draft';
+  if(first){
+    title='案内を初めて公開します';
+    summary='反映すると、開催前でも案内を閲覧できます。公開後はURLを変更できません。準備だけの場合は戻ってテストモードを使ってください。 '+summary;
+    action='公開して反映';
+  }
   return new Promise(resolve=>{
     const dialog=document.createElement('dialog');dialog.id='monitorConfirm';
     dialog.setAttribute('aria-labelledby','monitorConfirmTitle');
-    dialog.innerHTML=`<form method="dialog"><h2 id="monitorConfirmTitle">${esc(title)}</h2><p class="scope-notice">${live?'本番の来場者画面に反映します。':S.env==='live'?'本番の来場者画面に反映します。':'このテストの画面だけに反映します。本番の案内は変わりません。'}</p><p>${esc(summary)}</p><p>本当に変更しますか？</p><div class="actions"><button value="cancel" autofocus>戻る</button><button value="apply" class="primary">反映する</button></div></form>`;
+    dialog.innerHTML=`<form method="dialog"><h2 id="monitorConfirmTitle">${esc(title)}</h2><p>${esc(S.monitor?.meta?.name||"")}</p><p class="scope-notice">${live?'本番の来場者画面に反映します。':S.env==='live'?'本番の来場者画面に反映します。':'このテストの画面だけに反映します。本番の案内は変わりません。'}</p><p style="white-space:pre-line">${esc(summary)}</p>${first?'<p class="link-box">'+esc(link('index').split('?')[0])+'</p>':''}<p>本当に変更しますか？</p><div class="actions"><button value="cancel" autofocus>戻る</button><button value="apply" class="primary">${esc(action)}</button></div></form>`;
     document.body.append(dialog);
     dialog.addEventListener('close',()=>{const accepted=dialog.returnValue==='apply';dialog.remove();resolve(accepted);},{once:true});
     dialog.showModal();
   });
 }
-export async function applySettings({ops,meta,title='変更を反映',summary='表示内容と設定を更新します。整理券・待ち列・掲示済みのQRは維持されます。',resume=false}={}) {
-  if(!await approveChanges(title,summary))return false;
+export async function applySettings({ops,meta,title='変更を反映',summary='表示内容と設定を更新します。整理券・待ち列・掲示済みのQRは維持されます。',resume=false,action}={}) {
+  if(!await approveChanges(title,summary,{settings:true,action}))return false;
   await api('applyChanges',{content:S.draft,version:S.monitor.draft.version,controlVersion:S.monitor.version,requestId:uid(),confirmed:true,...(ops?{ops}:{}),...(meta?{meta}:{}),...(resume?{resume:true}:{})});
   return true;
 }
@@ -39,7 +45,7 @@ export function decorateMonitorControls(root=document) {
   for(const input of root.querySelectorAll('.check input[type=checkbox]:not([role])')) input.setAttribute('role','switch');
   for(const b of root.querySelectorAll('button,a.btn')) {
     if(b.closest('#ticketDesignPreview,.queue-timeline')||b.matches('[data-preset-color],.queue-time-row')||b.querySelector('svg')||b.children.length||!b.textContent.trim())continue;
-    const text=b.textContent;b.classList.add('monitor-command');
+    const text=/^(変更を確認して反映|期間・受付設定を反映|権限を反映する)$/.test(b.textContent)?(S.env==='live'?'本番に反映':'テストに反映'):b.textContent;b.classList.add('monitor-command');
     b.innerHTML=`<svg class="command-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[nameFor(b)]}"/></svg><span>${esc(text)}</span>`;
   }
 }

@@ -1,3 +1,4 @@
+import {receptionLabel,resolveTicket} from './review.cjs';
 import { bindTicketPull } from './ticket-pull.js';
 import { mountVisitorToolbar } from './visitor-toolbar.js';
 import { mountGenreRails } from './genre-rails.js';
@@ -92,21 +93,36 @@ export async function visitor() {
   bindTicketPull(refreshTickets);
   S.handlers.searchTicket = (prefill = "") => {
     const number = typeof prefill === "string" ? prefill : "";
-    const match = projects().filter(p => number.toUpperCase().includes(p.id.toUpperCase()+"-")).sort((a,b)=>b.id.length-a.id.length)[0];
-    modal(
-      "整理券の状態を確認",
-      `<form data-form="searchTicket"><div class="fields">${select(
-        "企画",
-        "projectId",
-        projects().map((p) => [p.id, p.name]),
-        match?.id || "",
-      )}${input("整理券番号", "ticketId", number, "text", 'required placeholder="A-0001"')}</div><button type="submit" class="primary">検索</button><div id="searchResult"></div></form>`,
-    );
-  };
-  S.forms.searchTicket = async (d) => {
-    const { ticket: t } = await api("search", d);
-    $("#searchResult").innerHTML =
-      `<div class="notice">${esc(t.id)} · ${esc(statuses[t.status])}<br>前に${t.ahead}${unit(t.unit)} / 目安${t.waitMinutes}分</div>`;
+    const ids=projects().map(p=>p.id);
+    const initial=resolveTicket(number,ids,S.env!=='live');
+    const dialog=modal("整理券の状態を確認",
+      '<form data-form="searchTicket"><div class="fields">'+
+      select('企画','projectId',[['','企画を選択'],...projects().map(p=>[p.id,p.name+'（'+p.id+'）'])],initial.id||'')+
+      input('整理券番号','ticketId',initial.number,'text','required placeholder="A-0001"')+
+      '</div><button type="submit" class="primary">検索</button><div id="searchResult" role="status"></div></form>');
+    const form=dialog.querySelector('form'),out=form.querySelector('#searchResult');
+    let request=0;
+    const clear=()=>{request++;out.replaceChildren();};
+    form.addEventListener('input',event=>{
+      clear();
+      if(event.target.name!=='ticketId')return;
+      const found=resolveTicket(event.target.value,ids,S.env!=='live');
+      if(found.id||found.ambiguous)form.querySelector('[name=projectId]').value=found.id||'';
+    });form.addEventListener('change',clear);
+    S.forms.searchTicket=async d=>{
+      const seq=++request;
+      const valid=()=>seq===request&&out.isConnected&&dialog.open;
+      const resolved=resolveTicket(d.ticketId,ids,S.env!=='live',d.projectId);
+      const pid=d.projectId||resolved.id;
+      if(!pid||resolved.ambiguous){out.textContent='該当する企画を選んでください。';return;}
+      if(resolved.id&&resolved.id!==pid){out.textContent='選択した企画と番号が一致しません。企画をご確認ください。';return;}
+      const tid=/^\d+$/.test(resolved.number)?(S.env==='live'?'':'TEST-')+pid+'-'+resolved.number.padStart(4,'0'):resolved.number;
+      out.textContent=tid+' を検索中…';
+      try{
+        const {ticket:t}=await api('search',{projectId:pid,ticketId:tid});
+        if(valid())out.innerHTML='<div class="notice">'+esc(t.id)+' · '+esc(statuses[t.status])+'<br>前に'+t.ahead+unit(t.unit)+' / 目安'+t.waitMinutes+'分</div>';
+      }catch(error){if(valid())out.textContent=tid+'　'+(error.message==='internal'?'通信を確認して再検索してください。':error.message);}
+    };
   };
   mountVisitorToolbar({
     projects,
@@ -166,13 +182,15 @@ function waitLegend() {
 let disposeRails = () => {};
 let previousLayout = "";
 function congestionCard(p) {
+  const mapped=list(S.content.map?.pins).some(pin=>pin.projectId===p.id&&list(S.content.map?.floors).some(f=>f.id===pin.floorId));
+  const action=mapped?'地図で見る':'詳細を見る';
   const place = [p.room, p.floor].filter(Boolean).join(" · ");
   return `<li class="splide__slide"><article class="card project-card wait-card" data-project="${esc(p.id)}" data-level="neutral">
     ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" class="project-image" loading="lazy" decoding="async">` : ""}
     <h3>${esc(p.name)}</h3>
     ${place ? `<div class="project-location">${esc(place)}</div>` : ""}
     ${p.queueEnabled ? '<span class="visually-hidden"></span><div class="big"><span class="wait-value"></span><small>分待ち</small></div>' : ""}
-    <div class="actions">${btn("地図で見る", "toMap", `data-pid="${esc(p.id)}" aria-label="${esc(p.name)}を地図で見る"`)}</div>
+    <div class="actions">${btn(action, "toMap", `data-pid="${esc(p.id)}" aria-label="${esc(p.name)}の${action}"`)}</div>
   </article></li>`;
 }
 function renderCongestion(body, running) {
@@ -223,9 +241,12 @@ function renderCongestion(body, running) {
   for (const card of body.querySelectorAll(".wait-card")) {
     const wait = waits.get(card.dataset.project);
     if (!wait) continue;
-    card.dataset.level = wait.level;
-    card.querySelector(".visually-hidden").textContent = wait.label;
-    card.querySelector(".wait-value").textContent = wait.minutes;
+    const reason=running?receptionLabel(S.public,card.dataset.project):'';
+    card.dataset.level=reason?'neutral':wait.level;
+    card.querySelector('.big').classList.toggle('unavailable',!!reason);
+    card.querySelector('.big small').hidden=!!reason;
+    card.querySelector(".visually-hidden").textContent = reason||wait.label;
+    card.querySelector(".wait-value").textContent = reason||wait.minutes;
   }
   const legend = body.querySelector(".wait-legend");
   if (legend) legend.hidden = !body.querySelector('.wait-card:not([data-level="neutral"])');
@@ -335,18 +356,32 @@ async function loadTickets() {
       <div class="actions ticket-actions">${t.qrSecret && ["waiting","called","held","inside"].includes(t.status) ? btn(inside ? "退場用QRを表示" : called ? "入場用QRを表示" : "整理券QR", "ticketQr", `data-id="${esc(t.id)}"`, called || inside ? "primary" : "") : ""}${["waiting", "called", "held"].includes(t.status) ? btn("取消", "ownTicket", `data-id="${esc(t.id)}" data-op="cancel"`, "danger") : ""}</div>
       ${ticketArtwork(project)}
     </article>`;
-  }).join('')+'</div>' : empty("まだ整理券はありません");
+  }).join('')+'</div>' : ('<div class="empty">まだ整理券はありません。<p>企画の受付にあるQRコードをスマホで読み取ってください。</p>'+(S.public?.settings?.allowSearch&&!S.preview?btn('紙の整理券を番号で調べる','searchTicket'):'')+'</div>');
 }
 function issueDialog(pid) {
   const p = S.content?.projects?.[pid],
-    op = S.public.settings.projects[pid];
+    op = S.public?.settings?.projects?.[pid];
   if (!p || !op) return;
   if(!params.get("qr") || params.get("project")!==pid){toast("企画の受付にあるQRコードを読み取ってください",true);return;}
   modal(
     "整理券を取得",
-    `<h3>${esc(p.name)}</h3><p>${op.unit === "people" ? "人数方式：1枚につき1人の整理券を発行します。" : "組数方式：一緒に入場する1組につき1枚を発行します。"}</p><form data-form="issue"><input type="hidden" name="projectId" value="${esc(pid)}">${op.unit === "groups" ? `<div class="fields">${input("組の人数", "people", 1, "number", `min="1" max="${op.maxPeople}" required`)}</div>` : '<input type="hidden" name="people" value="1">'}${!params.get("qr") ? '<div class="notice warn">企画の受付QRから開いてください。</div>' : ""}<button type="submit" class="primary" ${!S.public.effective.reception || S.preview ? "disabled" : ""}>受付を確定する</button></form>`,
+    `<h3>${esc(p.name)}</h3><p>${op.unit === "people" ? "人数方式：1枚につき1人の整理券を発行します。" : "組数方式：一緒に入場する1組につき1枚を発行します。"}</p><p class="notice" data-issue-state role="status" hidden></p><form data-form="issue"><input type="hidden" name="projectId" value="${esc(pid)}">${op.unit === "groups" ? `<div class="fields">${input("組の人数", "people", 1, "number", `min="1" max="${op.maxPeople}" required`)}</div>` : '<input type="hidden" name="people" value="1">'}${!params.get("qr") ? '<div class="notice warn">企画の受付QRから開いてください。</div>' : ""}<button type="submit" class="primary" ${!S.public.effective.reception || S.preview ? "disabled" : ""}>受付を確定する</button></form>`,
   );
+  const dialog=$('#modal'),form=$('[data-form=issue]',dialog),state=$('[data-issue-state]',dialog);
+  const updateIssue=(offline=false)=>{
+    if(!form.isConnected)return;
+    const reason=offline?'通信を確認中です':S.preview?'プレビュー中です':!S.content?.projects?.[pid]?.visible?'現在受付できません':receptionLabel(S.public,pid);
+    state.hidden=!reason;
+    state.textContent=reason==='紙券のみ'?'紙券のみ · 受付で紙の整理券をお受け取りください。':reason;
+    form.hidden=!!reason;
+    form.dataset.blocked=String(!!reason);
+    form.querySelector('button[type=submit]').disabled=!!reason||!!form.dataset.sending;
+  };
+  S.updateIssue=updateIssue;
+  updateIssue();
+  dialog.addEventListener('close',()=>{if(S.updateIssue===updateIssue)S.updateIssue=null},{once:true});
   S.forms.issue = async (d) => {
+    if(form.dataset.blocked==='true')return;
     const r = await mutate("issueDigital", {
       ...d,
       people: Number(d.people),
@@ -368,7 +403,40 @@ export async function display() {
     return;
   }
   const selected = (params.get("projects") || "").split(",").filter(Boolean);
-  let previousBoard = "";
+  let previousBoard = "",boardPage=0,boardPages=1;
+  const offsets=new Map();
+  function paginate(advance=false){
+    const cards=[...document.querySelectorAll('.tv-card')];
+    boardPages=Math.max(1,Math.ceil(cards.length/10));
+    boardPage%=boardPages;
+    const pageLabel=$('#boardPage');
+    if(pageLabel)pageLabel.textContent=boardPages>1?'企画 '+(boardPage+1)+' / '+boardPages:'';
+    for(const [i,card] of cards.entries()){
+      card.hidden=Math.floor(i/10)!==boardPage;
+      if(card.hidden)continue;
+      const box=card.querySelector('.tv-call-ids'),ids=[...box.querySelectorAll('strong')];
+      if(!ids.length)continue;
+      const key=card.getAttribute('aria-labelledby');
+      const label=card.querySelector('.tv-call-page');
+      ids.forEach(el=>el.hidden=false);
+      box.scrollTop=0;
+      // Measure complete lines at the current screen size, including wrapped IDs.
+      const height=Math.max(1,box.clientHeight),pages=[];
+      let rowTop=-Infinity,start=0;
+      for(const el of ids){
+        const rect=el.getBoundingClientRect();
+        if(rect.top!==rowTop){
+          rowTop=rect.top;
+          if(!pages.length||rect.bottom>start+height+1){pages.push([]);start=rowTop;}
+        }
+        pages.at(-1).push(el);
+      }
+      const index=((offsets.get(key)||0)+(advance?1:0))%pages.length;
+      offsets.set(key,index);
+      label.textContent=pages.length>1?(index+1)+'/'+pages.length:'';
+      ids.forEach(el=>el.hidden=!pages[index].includes(el));
+    }
+  }
   async function refreshDisplay() {
     const r = await api("public", { version: S.public?.version });
     if (r.content !== undefined) S.content = r.content;
@@ -383,12 +451,12 @@ export async function display() {
       )
       .map((project) => {
         const status = r.status?.[project.id];
-        return { project, status, wait: waitForecast(status?.waitMinutes, running) };
+        return { project, status, reason:receptionLabel(r,project.id), wait: waitForecast(status?.waitMinutes, running) };
       })
       .filter(({ wait }) => wait.level !== "neutral")
       .sort((a, b) => a.project.order - b.project.order);
     const overview = entries.length > 4;
-    const cards = entries.map(({ project: p, status, wait }) => {
+    const cards = entries.map(({ project: p, status, wait, reason }) => {
       const ticketUnit = unit(r.settings?.projects?.[p.id]?.unit);
       const calledIds = status.calledIds || [];
       const calls = calledIds.map((id) => {
@@ -396,15 +464,15 @@ export async function display() {
         const prefix = parts ? `<span class="tv-id-prefix">${esc(parts[1])}</span>` : "";
         return `<strong>${prefix}<span class="tv-id-number">${esc(parts ? parts[2] : id)}</span></strong>`;
       }).join("");
-      return `<article class="tv-card wait-card" data-level="${wait.level}" aria-labelledby="tv-project-${esc(p.id)}">
+      return `<article class="tv-card wait-card" data-level="${reason?"neutral":wait.level}" aria-labelledby="tv-project-${esc(p.id)}">
           <div class="tv-project-heading">
             <h2 id="tv-project-${esc(p.id)}" title="${esc(p.name)}">${esc(p.name)}</h2>
             ${p.room ? `<p title="${esc(p.room)}">${esc(p.room)}</p>` : ""}
           </div>
           <div class="tv-wait-stat">
-            ${overview ? "" : '<span class="tv-wait-label">待ち時間</span>'}
-            <span class="visually-hidden">${wait.label}</span>
-            <div class="big">${wait.minutes}<small> ${overview ? "分待ち" : "分"}</small></div>
+            ${overview || reason ? "" : '<span class="tv-wait-label">待ち時間</span>'}
+            ${reason ? '<strong class="tv-closed">'+esc(reason)+'</strong>' : `<span class="visually-hidden">${wait.label}</span>
+            <div class="big">${wait.minutes}<small> ${overview ? "分待ち" : "分"}</small></div>`}
           </div>
           <dl class="tv-counts">
             <div><dt>待機</dt><dd>${status.waiting || 0}<small>${ticketUnit}</small></dd></div>
@@ -412,19 +480,19 @@ export async function display() {
           </dl>
           <div class="tv-calling" aria-label="呼出し中の整理券">
             <div class="tv-call-heading">
-              <h3>呼出し中</h3>
+              <h3>呼出し中</h3><span class="tv-call-page"></span>
               ${calledIds.length ? `<span class="tv-call-total">${calledIds.length}${ticketUnit}</span>` : ""}
             </div>
             <div class="tv-call-ids"${overview && calledIds.length > 1 ? ' tabindex="0" role="group" aria-label="呼出し中の番号一覧"' : ""}>${calls || '<span class="tv-call-empty">呼び出しをお待ちください</span>'}</div>
           </div>
-          <small class="tv-next">次の案内：${esc(status.nextWaitingId || "—")}</small>
+          ${status.nextWaitingId?'<small class="tv-next">次の案内：'+esc(status.nextWaitingId)+'</small>':''}
         </article>`;
     });
     const board = cards.length
       ? `${waitLegend()}<div class="tv-grid${overview ? " tv-grid--overview" : ""}" data-count="${cards.length}">${cards.join("")}</div>`
       : empty("表示できる待ち時間はありません");
     const markup = `<main class="tv">
-      ${topbar(`<span class="clock" id="clock"></span>${btn("全画面", "fullscreen", `aria-pressed="${Boolean(document.fullscreenElement)}"`, "small")}`)}
+      ${topbar(`<span id="boardPage"></span><span class="clock" id="clock"></span>${btn("全画面", "fullscreen", `aria-pressed="${Boolean(document.fullscreenElement)}"`, "small")}`)}
       ${effectiveNotice(r.effective)}
       ${board}
       <p id="connection" class="muted mt-sm">接続済み</p>
@@ -432,6 +500,7 @@ export async function display() {
     if (markup !== previousBoard) {
       $("#app").innerHTML = markup;
       previousBoard = markup;
+      paginate();
     }
     clockTick();
   }
@@ -455,4 +524,9 @@ export async function display() {
   await refreshDisplay();
   poll(refreshDisplay, 15000);
   setInterval(clockTick, 1000);
+  // Each project keeps its own number page between board rotations and API polls.
+  setInterval(()=>paginate(true),7000);
+  setInterval(()=>{if(boardPages>1){boardPage++;paginate()}},21000);
+  window.addEventListener('resize',()=>paginate());
+  document.fonts.ready.then(()=>paginate());
 }

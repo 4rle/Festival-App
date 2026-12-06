@@ -106,6 +106,7 @@ export const formData = (form) => {
   return data;
 };
 export function modal(title, html, { kind = "default" } = {}) {
+  S.pauseReader?.();
   const d = $("#modal");
   if (!d.open) {
     const previous = document.activeElement;
@@ -113,6 +114,7 @@ export function modal(title, html, { kind = "default" } = {}) {
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     }, { once: true });
   }
+  delete d.dataset.edited;
   d.dataset.kind = kind;
   d.setAttribute("aria-label", title);
   d.innerHTML = `<div class="dialog-head"><h2>${esc(title)}</h2>${btn("閉じる", "closeModal", "", "ghost")}</div><div class="dialog-status" role="status" aria-live="polite"></div><div class="dialog-body">${html}</div>`;
@@ -220,7 +222,7 @@ export async function init() {
       apiKey: "demo-local-key",
       authDomain: "demo-nisui-local.firebaseapp.com",
       projectId: "demo-nisui-local",
-      databaseURL: "https://demo-nisui-local-default-rtdb.firebaseio.com",
+      databaseURL: "https://demo-nisui-local.firebaseio.com",
       appId: "1:1234567890:web:local",
     };
   else {
@@ -360,20 +362,40 @@ export function bind() {
     const fn = S.forms[f.dataset.form];
     if (!fn) return;
     const b = $("button[type=submit]", f);
+    if(f.dataset.sending || f.dataset.blocked==='true' || (f.dataset.form==='scanManual' && b?.disabled))return;
     if (b) b.disabled = true;
     try {
+      f.dataset.sending='true';
       await fn(formData(f), f);
     } catch (ex) {
       err(ex);
     } finally {
-      if (b) b.disabled = false;
+      if (b) b.disabled = f.dataset.form==='scanManual' ? !f.elements.qr.value.trim() : f.dataset.blocked==='true';
+      delete f.dataset.sending;
     }
   });
   initAppearance();
   if (['index','admin'].includes(S.page))
-    menuIsland = createMenuIsland({page:S.page,context:()=>esc(contextLabel()),system:systemMenu,onOpen:()=>S.closeVenuePane?.()});
+    menuIsland = createMenuIsland({page:S.page,context:()=>esc(contextLabel()),system:systemMenu,onOpen:()=>{S.pauseReader?.();S.closeVenuePane?.()}});
   S.handlers.appMenu = appMenu;
-  S.handlers.closeModal = closeModal;
+  const editor=$('#modal');
+  function markEdit(e){
+    if(S.page==='monitor' && e.target.closest('form') && !e.target.closest('[data-form=login]'))editor.dataset.edited='1';
+  }
+  editor.addEventListener('input',markEdit);
+  editor.addEventListener('change',markEdit);
+  editor.addEventListener('click',e=>{if(e.target.closest('.add-period,.remove-period'))markEdit({target:editor.querySelector('form')||editor})},true);
+  const discard=()=>{
+    if(!editor.dataset.edited){closeModal();return;}
+    const guard=document.createElement('dialog');
+    guard.className='discard-dialog';
+    guard.setAttribute('aria-label','編集中の変更');
+    guard.innerHTML='<form method="dialog"><h2>変更を破棄しますか？</h2><p>まだ反映していない入力が失われます。</p><div class="actions"><button value="stay" autofocus>編集を続ける</button><button class="danger" value="discard">破棄して閉じる</button></div></form>';
+    guard.onclose=()=>{if(guard.returnValue==='discard'){delete editor.dataset.edited;closeModal();}guard.remove()};
+    document.body.append(guard);guard.showModal();
+  };
+  editor.addEventListener('cancel',e=>{if(editor.dataset.edited){e.preventDefault();discard()}});
+  S.handlers.closeModal = discard;
   S.handlers.menuStaffLogout = async () => {closeModal();await S.handlers.staffLogout?.();};
   S.handlers.pending = () => {
     const ps = pending();
@@ -427,16 +449,25 @@ export async function loginScreen(after) {
   };
 }
 export function poll(fn, ms = 15000) {
+  let last=Date.now();
+  const banner=document.createElement('aside');
+  banner.className='sync-warning';banner.hidden=true;banner.setAttribute('role','status');
+  document.body.append(banner);
   let busy = false;
   const tick = async () => {
-    if (document.hidden || busy || $("#modal").open || menuIsland?.isOpen) return;
+    if (document.hidden || busy || ($("#modal").open && !$("#modal [data-issue-state]")) || menuIsland?.isOpen) return;
     busy = true;
     try {
-      await fn();
+      if(await fn()===false)return;
+      last=Date.now();banner.hidden=true;S.updateIssue?.();
       $("#connection")?.replaceChildren(document.createTextNode("接続済み"));
     } catch (e) {
-      if ($("#connection"))
-        $("#connection").textContent = "通信を再試行しています";
+      S.updateIssue?.(true);
+      banner.hidden=false;
+      banner.innerHTML='<strong>更新停止中</strong> 最後の取得 '+new Date(last).toLocaleTimeString('ja-JP')+
+        ' <button type="button">再試行</button>'+(S.page==='display'?'':' <button type="button" data-act="pending">操作結果を確認</button>');
+      banner.querySelector('button').onclick=tick;
+      if ($("#connection"))$("#connection").textContent = "通信を再試行しています";
     } finally {
       busy = false;
     }
@@ -449,7 +480,7 @@ export function poll(fn, ms = 15000) {
   return timer;
 }
 
-export const APP_VERSION = "4.14.2";
+export const APP_VERSION = "4.15.0";
 export function icon(name) {
   const paths={refresh:'<path d="M20 5v5h-5M19.7 10a8 8 0 1 0-.9 6"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',enter:'<path d="M14 4h6v16h-6M3 12h13m-5-5 5 5-5 5"/>',exit:'<path d="M10 4H4v16h6m3-13 5 5-5 5m-6-5h13"/>',qr:'<path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M7 7h3v3H7zm7 0h3v3h-3zM7 14h3v3H7zm7 0h3v3h-3z"/>',down:'<path d="m6 9 6 6 6-6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>'};
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.menu)+'</svg>';

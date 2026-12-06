@@ -35,6 +35,7 @@ export function projectList(body,tools) {
     all.indeterminate=selected.size>0 && selected.size<shown.length;
     all.disabled=!shown.length;
     bulk.disabled=clear.disabled=!selected.size;
+    $('.pm-bar',body).classList.toggle('has-selection',selected.size>0);
     $('.pm-count',body).textContent=shown.length+'件表示　'+selected.size+'件選択';
     for(const card of $$('[data-project-card]',grid)){
       const checked=selected.has(card.dataset.projectCard);

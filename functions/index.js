@@ -713,6 +713,7 @@ handlers.public = async (d, a) => {
             unit: p.unit,
             maxPeople: p.maxPeople,
             qrRequired: true,
+            ...reception(ctx,p,e,Date.now()),
             acceptDigital: p.acceptDigital,
             receptionEnabled: p.receptionEnabled,
           },
@@ -1188,7 +1189,7 @@ handlers.queue = async (d, a) => {
   if (!p) D.fail("企画がありません");
   return {
     effective: e,
-    project: p,
+    project: {...p,...reception(ctx,p,e,Date.now())},
     permissions: ctx.ops.permissions,
     status: D.summary(
       { queues: { [pid]: q } },
@@ -1292,15 +1293,16 @@ handlers.search = async (d, a) => {
   if (!t || t.projectId !== pid) D.fail("整理券がありません", "not-found");
   return { ticket: D.ticketView(t, q, ctx.ops.projects[pid], Date.now()) };
 };
+function reception(ctx,op,effective,now) {
+  const open=!!(effective.reception && op.receptionEnabled &&
+    (ctx.e!=="live" || !op.receptionPeriods?.length || D.within(op.receptionPeriods,now)));
+  return {open,digitalOpen:open && !!op.acceptDigital,paperOpen:open && !!op.acceptPaper};
+}
 function assertIssuance(ctx, data, pid, op, effective, now) {
   const paper = data.action === "issuePaper";
-  if (
-    !effective.reception ||
-    !op.receptionEnabled ||
-    (ctx.e === "live" && op.receptionPeriods.length && !D.within(op.receptionPeriods, now))
-  )
-    D.fail("現在は新規受付を停止しています");
-  if (paper ? !op.acceptPaper : !op.acceptDigital)
+  const gate=reception(ctx,op,effective,now);
+  if (!gate.open) D.fail("現在は新規受付を停止しています");
+  if (paper ? !gate.paperOpen : !gate.digitalOpen)
     D.fail("この券種は受け付けていません");
   if (
     !paper &&

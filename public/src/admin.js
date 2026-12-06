@@ -47,7 +47,9 @@ export async function adminPage() {
   S.scanDirection =
     sessionStorage.getItem(`direction:${S.festivalId}:${S.env}`) || "enter";
   S.hidEnabled = false;
+  S.pauseReader = pauseReader;
   S.handlers.staffView = (b) => setDirection(b.dataset.direction);
+  S.handlers.returnQueue = () => {pauseReader();window.scrollTo(0,0);};
   S.handlers.readerSection = () => {
     $("#scannerPanel").focus({preventScroll:true});
     $("#scannerPanel").scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
@@ -140,7 +142,7 @@ export async function adminPage() {
       showPaperTicket(result.ticket);
   };
   S.forms.paper = async (d) => {
-    if (S.paperIssuing) return;
+    if (S.paperIssuing || $('[data-form=paper]')?.dataset.blocked==='true') return;
     S.paperIssuing = true;
     paperProgress("発券を確認しています…", "processing");
     try {
@@ -165,8 +167,9 @@ export async function adminPage() {
       toast("発券は完了しました。一覧の再読込みをお待ちください。", true),
     );
   };
-  S.forms.scanManual = async (d) => {
-    await enqueueScan(d.qr);
+  S.forms.scanManual = async (d,form) => {
+    clearReaderInput();
+    if (!readerBlocked() && d.qr.trim()) await enqueueScan(d.qr);
   };
   S.forms.adminSearch = async (d) => {
     const r = await api("search", { projectId: S.pid, ticketId: d.ticketId });
@@ -196,7 +199,7 @@ export async function adminPage() {
     }
   } else renderLogin();
   poll(async () => {
-    if (S.pid) await refreshQueue();
+    if (S.pid) await refreshQueue();else return false;
   }, 15000);
 }
 async function loadPublic() {
@@ -225,23 +228,26 @@ function renderShell() {
   $("#app").innerHTML = `<main class="staff-main"><h1 class="visually-hidden">${esc(S.content?.projects?.[S.pid]?.name||S.pid)}の受付</h1><div id="staffNotice"></div><section class="staff-dashboard" aria-label="受付の操作"><section class="card staff-queue-tile"><div class="tile-heading"><h2 id="queueHeading">入場待ち</h2><span id="selectionCount" role="status">0枚選択</span></div><button type="button" class="queue-reader-link" data-act="readerSection" aria-controls="scannerPanel">${icon("qr")}<span id="readerShortcut">入場QRを読む</span></button><div id="queueOccupancy" class="queue-occupancy"></div><p id="nextCall" class="next-call" aria-live="polite">受付情報を取得しています</p><div id="queueToolbar" class="queue-toolbar" aria-label="選択した整理券の操作"></div><p class="queue-instruction">行をタップして選択し、上のボタンで操作できます。</p><div id="queueTable" class="table-wrap"></div></section>
   <section class="card staff-capacity-tile"><p class="eyebrow">ただいまの入場人数</p><h2>現在の収容状況</h2><div id="capacitySummary"></div><p class="muted">空き枠ができると次の方を自動で呼び出します。</p></section>
   <form class="card staff-paper-tile" data-form="paper"><div><p class="eyebrow">PAPER TICKET</p><h2>紙の整理券を発行</h2><p class="muted">発行した番号を紙の整理券に書き写してください。</p></div><div id="paperPeople"></div>${check('発行してすぐに入場させる','immediate',false)}<button class="primary paper-issue-button" type="submit">紙券を発行</button><div id="paperReceipt" class="paper-receipt is-empty" role="status" aria-live="polite" aria-atomic="true"><p id="paperReceiptLabel">発行した番号</p><div id="lastTicket" class="paper-ticket-number">—</div><p id="paperTicketDetails">ここに番号が大きく表示されます</p><p id="paperPrevious" hidden></p></div><div class="actions">${btn('番号をコピー','copyLast','disabled','small')}</div></form></section>
-  <section id="scannerPanel" tabindex="-1" class="staff-scanner" aria-label="QRコード読取り"><div class="scanner-intro"><p class="eyebrow">SCAN & GO</p><h2><span id="readerDirection">${S.scanDirection==='enter'?'入場':'退場'}</span>用QRリーダー</h2><p class="muted">整理券のQRを枠に合わせてください</p></div><div class="actions scanner-camera-actions">${btn('カメラを開始','startCamera','','primary')}${btn('停止','stopCamera')}</div><div class="scanner-feedback"><div class="reader-result" id="scanResult" role="status" aria-live="polite">整理券のQRを読み取ってください</div></div><div class="camera-shell"><video id="camera" muted playsinline></video><div class="camera-reticle" aria-hidden="true">${icon('qr')}</div><span class="camera-hint">カメラを開始するとここに映ります</span></div><form data-form="scanManual" class="scanner-input"><div class="fields">${input('専用入力欄（QR文字列／リーダー入力）','qr','','text','autocomplete="off" placeholder="QR文字列を入力"')}</div><button type="submit">読み取ったQRを処理</button></form><p class="muted text-small">外付けリーダーはメニューからONにできます。先頭F9・末尾Enterに設定してください。</p><div id="scanLog" class="reader-log" aria-label="QR読取り履歴"></div></section><span id="connection" class="visually-hidden">接続済み</span></main>
+  <section id="scannerPanel" tabindex="-1" class="staff-scanner" aria-label="QRコード読取り"><div class="scanner-intro"><p class="eyebrow">SCAN & GO</p><h2><span id="readerDirection">${S.scanDirection==='enter'?'入場':'退場'}</span>用QRリーダー</h2><p class="muted">整理券のQRを枠に合わせてください</p></div><div class="actions scanner-camera-actions">${btn('カメラを開始','startCamera','','primary')}${btn('停止','stopCamera')}</div><p id="cameraHelp" class="notice" hidden>設定後に「カメラを開始」を押してください。カメラが使えない場合は、番号を確認し、上の一覧から入退場を操作できます。 <button type="button" data-act="returnQueue">一覧へ</button></p><div class="scanner-feedback"><div class="reader-result" id="scanResult" role="status" aria-live="polite">整理券のQRを読み取ってください</div></div><div class="camera-shell"><video id="camera" muted playsinline></video><div class="camera-reticle" aria-hidden="true">${icon('qr')}</div><span class="camera-hint">カメラを開始するとここに映ります</span></div><form data-form="scanManual" class="scanner-input"><div class="fields">${input('専用入力欄（QR文字列／リーダー入力）','qr','','text','autocomplete="off" required placeholder="QR文字列を入力"')}</div><button type="submit" disabled>読み取ったQRを処理</button></form><p class="muted text-small">外付けリーダーはメニューからONにできます。先頭F9・末尾Enterに設定してください。</p><div id="scanLog" role="region" class="reader-log" aria-label="QR読取り履歴"></div></section><span id="connection" class="visually-hidden">接続済み</span></main>
   <nav class="staff-bottom-nav" aria-label="係員メニュー">${menuButton()}<button type="button" data-act="staffView" data-direction="enter" aria-pressed="false">${icon('enter')}<span>入場用</span></button><button type="button" data-act="staffView" data-direction="exit" aria-pressed="false">${icon('exit')}<span>退場用</span></button></nav>`;
   S.lastPaper=null;
   try {const previous=JSON.parse(sessionStorage.getItem(paperStorageKey())||'null');if(previous?.id)showPaperTicket(previous,true);}catch{}
+  const manual=$('[data-form=scanManual]');
+  manual.elements.qr.oninput=()=>{manual.querySelector('button[type=submit]').disabled=!manual.elements.qr.value.trim()};
   setDirection(S.scanDirection,false);
 }
 function setDirection(direction,notify=true) {
   if(!['enter','exit'].includes(direction))return;
-  if(S.scanDirection!==direction){scanGeneration++;stopCamera();clearTimeout(S.toastTimer);if($('#scanResult')){$('#scanResult').className='reader-result';$('#scanResult').textContent='整理券のQRを読み取ってください';}}
+  if(S.scanDirection!==direction){scanGeneration++;clearReaderInput();stopCamera();if($('#cameraHelp'))$('#cameraHelp').hidden=true;clearTimeout(S.toastTimer);if($('#scanResult')){$('#scanResult').className='reader-result';$('#scanResult').textContent='整理券のQRを読み取ってください';}}
   S.scanDirection=direction;
   document.body.dataset.direction=direction;
   sessionStorage.setItem('direction:'+S.festivalId+':'+S.env,direction);
   syncColorTabs($('.staff-bottom-nav'), direction);
-  $('#queueHeading').textContent = direction === 'enter' ? '入場待ち' : '入場中';
+  const project=S.content?.projects?.[S.pid]?.name||S.pid;
+  $('#queueHeading').textContent = project+' · '+(direction === 'enter' ? '入場待ち' : '入場中');
   $('#readerShortcut').textContent = direction === 'enter' ? '入場QRを読む' : '退場QRを読む';
   $('#nextCall').hidden = direction === 'exit';
-  if($('#readerDirection'))$('#readerDirection').textContent=direction==='enter'?'入場':'退場';
+  if($('#readerDirection'))$('#readerDirection').textContent=project+' · '+(direction==='enter'?'入場':'退場');
   if($('.staff-paper-tile'))$('.staff-paper-tile').hidden=direction==='exit';
   if($('.staff-capacity-tile'))$('.staff-capacity-tile').hidden=direction==='enter';
   S.selection.clear();
@@ -291,6 +297,11 @@ async function refreshQueue() {
   const notice = $("#staffNotice");
   if (!notice) return;
   notice.innerHTML = effectiveNotice(q.effective);
+  const paper=$('[data-form=paper]'),enabled=!!(q.effective.running && q.project?.paperOpen && !q.status?.carry);
+  paper.dataset.blocked=String(!enabled);
+  const issue=paper.querySelector('.paper-issue-button');
+  issue.disabled=!enabled||!!S.paperIssuing;
+  issue.textContent=enabled?'紙券を発行':'紙券の新規受付は停止中';
   if (!q.effective.running) {
     $("#nextCall").textContent = "受付は停止中です";
     $("#queueTable").innerHTML = empty(q.effective.reason);
@@ -414,9 +425,9 @@ function result(message, kind) {
   clearTimeout(S.toastTimer);
   const el = $("#scanResult");
   if (el) {
-    el.hidden = false;
+    el.hidden = false;el.scrollTop=0;
     el.className = `reader-result scan-result-fixed ${kind}`;
-    el.textContent = message;
+    el.textContent = (S.content?.projects?.[S.pid]?.name||S.pid)+' · '+message;
   }
   const log = $("#scanLog");
   if (log) {
@@ -451,7 +462,7 @@ const enqueueScan=scanTools.createScanCoordinator({
   refreshFailure:()=>{if($('#connection'))$('#connection').textContent='処理は完了しました。待ち列の再読込みを待っています';},
 });
 function hidCapture(e) {
-  if (!S.pid || !S.hidEnabled) return;
+  if (!S.pid || !S.hidEnabled || readerBlocked()) {hidBuffer=null;return;}
   if (e.key === "F9") {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -477,22 +488,54 @@ function hidCapture(e) {
   if (e.key.length === 1) hidBuffer += e.key;
   if (hidBuffer.length > 1500) hidBuffer = null;
 }
+let cameraSession=0;
+function readerBlocked(){
+  return document.hidden || !!document.querySelector('dialog[open]') || !S.pid;
+}
+function clearReaderInput(){
+  hidBuffer=null;
+  clearTimeout(hidTimer);
+  const form=$('[data-form=scanManual]');
+  if(form){form.elements.qr.value='';form.querySelector('button[type=submit]').disabled=true;}
+}
+function pauseReader(){
+  clearReaderInput();
+  const wasActive=cameraStream || $('[data-act=startCamera]')?.getAttribute('aria-busy')==='true';
+  stopCamera();
+  if(wasActive && $('#scanResult'))$('#scanResult').textContent='読取り停止中。枠を空にして再開してください。';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReader()});
+document.addEventListener('toggle',e=>{if(e.target.matches('dialog[open]'))pauseReader()},true);
 async function startCamera() {
   stopCamera();
   if (!navigator.mediaDevices?.getUserMedia)
     throw Error("カメラはlocalhostまたはHTTPSで開いてください");
-  cameraStream = await navigator.mediaDevices.getUserMedia({
+  const session=cameraSession,button=$('[data-act=startCamera]');
+  $('#cameraHelp').hidden=true;
+  button.setAttribute('aria-busy','true');
+  try {
+  const stream = await navigator.mediaDevices.getUserMedia({
     video: { facingMode: "environment" },
     audio: false,
   });
+  if(session!==cameraSession||readerBlocked()){stream.getTracks().forEach(t=>t.stop());if(session===cameraSession)stopCamera();return;}
+  cameraStream=stream;
   const video = $("#camera");
   video.srcObject = cameraStream;
   await video.play();
+  if(session!==cameraSession)return;
+  button.hidden=true;
+  $('#scanResult').className='reader-result';
+  let armed=false, blank=0;
+  $('#scanResult').textContent='読取り準備中。いったんQRを枠から外してください。';
   $(".camera-shell").classList.add("is-streaming");
   const canvas = document.createElement("canvas"),
     ctx = canvas.getContext("2d", { willReadFrequently: true });
   cameraTimer = setInterval(() => {
-    if (document.hidden || !video.videoWidth) return;
+    if(session!==cameraSession)return;
+    const rect=video.getBoundingClientRect();
+    if(readerBlocked()||rect.bottom<=0||rect.top>=innerHeight){pauseReader();return;}
+    if(!video.videoWidth)return;
     canvas.width = Math.min(900, video.videoWidth);
     canvas.height = Math.round(
       (video.videoHeight * canvas.width) / video.videoWidth,
@@ -502,14 +545,34 @@ async function startCamera() {
     const code = jsQR(frame.data, frame.width, frame.height, {
       inversionAttempts: "dontInvert",
     });
-    if (frameLatch.read(code?.data)) enqueueScan(code.data);
+    if(!armed){
+      blank=code?.data?0:blank+1;
+      if(blank>=2){armed=true;$('#scanResult').textContent='読取り中 · 整理券のQRをかざしてください';}
+      return;
+    }
+    if (frameLatch.read(code?.data) && !readerBlocked()) enqueueScan(code.data);
   }, 350);
+  }catch(error){
+    if(session!==cameraSession)return;
+    stopCamera();
+    const why={NotAllowedError:'サイト設定でカメラを許可してください。',NotFoundError:'カメラが見つかりません。',NotReadableError:'他のアプリで使用中のカメラを閉じてください。'};
+    result(why[error.name]||'カメラを開始できませんでした。','error');
+    $('#cameraHelp').hidden=false;
+  }
 }
 function stopCamera() {
+  cameraSession++;
+  const start=$('[data-act=startCamera]');
+  if(start){start.hidden=false;start.removeAttribute('aria-busy');}
+  if($('#camera'))$('#camera').srcObject=null;
+  if(cameraStream && $('#scanResult')){
+    $('#scanResult').className='reader-result';
+    $('#scanResult').textContent='カメラを停止しました';
+  }
   frameLatch.reset();
   clearInterval(cameraTimer);
   cameraStream?.getTracks().forEach((t) => t.stop());
   cameraStream = null;
   $(".camera-shell")?.classList.remove("is-streaming");
 }
-window.addEventListener("pagehide", stopCamera);
+window.addEventListener("pagehide", pauseReader);

@@ -19,7 +19,7 @@ const args = [
   "--project",
   "demo-nisui-local",
   "--config",
-  "firebase.json",
+  require("./emulator-config.cjs")(root, "demo-nisui-local"),
   "--only",
   "auth,database,functions,hosting",
   "--export-on-exit=./emulator-data",

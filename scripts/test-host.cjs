@@ -5,7 +5,7 @@
 process.env.GCLOUD_PROJECT = "demo-nisui-local";
 process.env.FIREBASE_CONFIG = JSON.stringify({
   projectId: "demo-nisui-local",
-  databaseURL: "https://demo-nisui-local-default-rtdb.firebaseio.com",
+  databaseURL: "https://demo-nisui-local.firebaseio.com",
 });
 process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
 process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000";

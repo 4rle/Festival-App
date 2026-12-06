@@ -95,7 +95,21 @@ async function applyInline() {
   try{return await saveDraft();}catch(error){toast(error.message,true);return false;}
 }
 async function saveOps(ops) {
-  return saveDraft({ops,title:'運用設定を反映',summary:'受付条件または係員の権限を更新します。'});
+  const old=S.monitor.ops;
+  const labels={emergency:'緊急停止',receptionEnabled:'新規受付',allowSearch:'番号検索',qrEnabled:'係員QR',maxActive:'有効券の上限',holdBeforeCall:'呼び出し前の保留',enterBeforeCall:'即時入場',overCapacity:'定員超過の入場',restoreCompleted:'退場済みからの復帰'};
+  const prev={...old,...old.permissions},next={...ops,...ops.permissions};
+  const value=v=>typeof v==='boolean'?(v?'オン':'オフ'):String(v??'未設定');
+  const changes=Object.keys(labels).filter(k=>prev[k]!==next[k]).map(k=>labels[k]+'　'+value(prev[k])+' → '+value(next[k]));
+  for(const [k,label] of [['periods','動作期間'],['receptionPeriods','新規受付時間']]){
+    if(JSON.stringify(old[k])!==JSON.stringify(ops[k]))changes.push(label+'　'+(list(ops[k]).map(p=>time(p.start)+' ～ '+time(p.end)).join('、')||(k==='periods'?'期間なし・停止':'動作期間に従う')));
+  }
+  let action='反映する';
+  if(old.emergency!==ops.emergency){
+    action=ops.emergency?'緊急停止する':'緊急停止を解除する';
+    const count=Object.values(S.monitor.status||{}).reduce((n,s)=>n+['waiting','called','inside','held'].reduce((a,k)=>a+(Number(s[k])||0),0),0);
+    changes.unshift(ops.emergency?'全企画の発券と、発行済みの券の入退場を停止します。直近の集計で対象は '+count+' 件です。':'期間と各企画の設定に従って処理を再開します。');
+  }else if(old.receptionEnabled&&!ops.receptionEnabled)changes.unshift('新規発券を停止します。動作期間内で緊急停止していなければ既存券の入退場は続けられます。');
+  return saveDraft({ops,title:'運用設定を反映',summary:changes.join('\n')||'設定を確認しました。',action});
 }
 export async function monitorPage() {
   observeMonitorControls();
@@ -344,11 +358,12 @@ export async function monitorPage() {
   await reload();
   S.refresh = reload;
   poll(async () => {
-    if (S.section === "overview" && !S.dirty) await refreshOverview();
-    if (S.section === "timeline") await refreshQueueTimeline();
+    if (S.section === "overview" && !S.dirty) return refreshOverview();
+    if (S.section === "timeline") return refreshQueueTimeline();
+    return false;
   }, 15000);
   window.addEventListener("beforeunload", (e) => {
-    if (S.dirty) {
+    if (S.dirty || ($("#modal").open && $("#modal").dataset.edited)) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -471,6 +486,9 @@ function drawSection() {
           `<div class="badge">${esc(f.name)} <small>${f.imageUrl ? `${f.width}×${f.height}` : "画像未登録"}</small> ${btn(f.imageUrl ? "編集" : "画像を登録", "editFloor", `data-id="${esc(f.id)}"`, "small")}${btn("削除", "deleteFloor", `data-id="${esc(f.id)}"`, "small danger")}</div>`,
       )
       .join("")}</div><div id="mapEditor"></div></div>`;
+    const mapped=new Set(list(S.draft.map?.pins).map(p=>p.projectId));
+    const missing=Object.entries(S.draft.projects||{}).filter(([id,p])=>p.visible&&!mapped.has(id));
+    if(missing.length)$("#mapEditor").insertAdjacentHTML('beforebegin','<details class="notice"><summary>地図に未配置の企画 · '+missing.length+'件</summary>'+missing.map(([,p])=>esc(p.name)).join('、')+'</details>');
     renderMap($("#mapEditor"), S.draft, { edit: true, onChange: applyInline });
     bindMapImport(applyInline);
   }
@@ -543,9 +561,10 @@ function drawSection() {
   if (S.section === "logs") {
     S.logsBefore = null;
     body.innerHTML =
-      '<div class="card"><div id="auditRows"></div><div class="actions">' +
+      '<div class="card"><label class="field">読み込んだ履歴を検索<input id="auditSearch" type="search" placeholder="企画・日時・操作・環境"></label><div id="auditRows"></div><div class="actions">' +
       btn("さらに読み込む", "logsMore") +
       "</div></div>";
+    $('#auditSearch').oninput=filterLogs;
     loadLogs().catch((e) => toast(e.message, true));
   }
   for (const f of $$("form", body)) f.addEventListener("input", dirty);
@@ -558,7 +577,7 @@ function overview(body) {
     people = status.filter(([, s]) => s.unit === "people");
   const sum = (rows, k) => rows.reduce((n, [, s]) => n + (s[k] || 0), 0);
   const max = Math.max(10, ...status.map(([, s]) => s.waitMinutes || 0));
-  body.innerHTML = `${effectiveNotice(m.effective)}<div class="grid monitor-metrics"><div class="metric"><p class="muted">人数方式 / 待機</p><div class="big">${sum(people, "waiting")}<small> 人</small></div></div><div class="metric"><p class="muted">組数方式 / 待機</p><div class="big">${sum(groups, "waiting")}<small> 組</small></div></div><div class="metric"><p class="muted">有効な整理券</p><div class="big">${status.reduce((n, [, s]) => n + s.waiting + s.called + s.inside + s.held, 0)}<small> 枚</small></div></div></div><div class="card overview-waits"><div class="row between"><h2>企画ごとの現在の待ち時間</h2>${btn("再計算", "recalculate", "", "small")}</div>${status.map(([pid, s]) => `<div class="bar-row"><span>${esc(S.draft.projects[pid]?.name || pid)}</span><div class="bar-track"><div class="bar-fill" style="--bar-width:${active ? ((s.waitMinutes || 0) / max) * 100 : 0}%"></div></div><strong>${active ? (s.waitMinutes ?? "—") : "—"} 分</strong></div>`).join("") || empty("企画設定と受付開始後に表示されます")}</div><div class="card overview-capacity"><h2>収容と残券</h2><div class="table-wrap" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>企画</th><th>待機</th><th>呼出し</th><th>入場中 / 定員</th><th>保留</th><th></th></tr></thead><tbody>${status.map(([pid, s]) => `<tr><td>${esc(pid)}</td><td>${s.waiting}${unit(s.unit)}</td><td>${s.called}${unit(s.unit)}</td><td>${s.inside} / ${s.capacity}${unit(s.unit)} ${s.overCapacityBy ? '<b class="danger">超過</b>' : ""}</td><td>${s.held}${unit(s.unit)}</td><td>${btn("タイムチャート", "openTimeline", `data-pid="${esc(pid)}"`, "small")}${s.carry ? btn("残券確認・再開", "acknowledgeCarry", `data-pid="${esc(pid)}"`, "small") : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
+  body.innerHTML = `${effectiveNotice(m.effective)}<div class="grid monitor-metrics"><div class="metric"><p class="muted">人数方式 / 待機</p><div class="big">${sum(people, "waiting")}<small> 人</small></div></div><div class="metric"><p class="muted">組数方式 / 待機</p><div class="big">${sum(groups, "waiting")}<small> 組</small></div></div><div class="metric"><p class="muted">有効な整理券</p><div class="big">${status.reduce((n, [, s]) => n + s.waiting + s.called + s.inside + s.held, 0)}<small> 枚</small></div></div></div><div class="card overview-waits"><div class="row between"><h2>企画ごとの現在の待ち時間</h2>${btn("再計算", "recalculate", "", "small")}</div>${status.map(([pid, s]) => `<div class="bar-row"><span>${esc(S.draft.projects[pid]?.name || pid)}</span><div class="bar-track"><div class="bar-fill" style="--bar-width:${active ? ((s.waitMinutes || 0) / max) * 100 : 0}%"></div></div><strong>${active ? (s.waitMinutes ?? "—") : "—"} 分</strong></div>`).join("") || empty("企画設定と受付開始後に表示されます")}</div><div class="card overview-capacity"><h2>収容と残券</h2><div class="table-wrap" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>企画</th><th>待機</th><th>呼出し</th><th>入場中 / 定員</th><th>保留</th><th>操作</th></tr></thead><tbody>${status.map(([pid, s]) => `<tr><td>${esc(S.draft.projects?.[pid]?.name||pid)}<br><small>${esc(pid)}</small></td><td>${s.waiting}${unit(s.unit)}</td><td>${s.called}${unit(s.unit)}</td><td>${s.inside} / ${s.capacity}${unit(s.unit)} ${s.overCapacityBy ? '<b class="danger">超過</b>' : ""}</td><td>${s.held}${unit(s.unit)}</td><td>${btn("タイムチャート", "openTimeline", `data-pid="${esc(pid)}"`, "small")}${s.carry ? btn("残券確認・再開", "acknowledgeCarry", `data-pid="${esc(pid)}"`, "small") : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 async function refreshOverview() {
   const m = await api("monitor", { includeDraft: false });
@@ -801,9 +820,10 @@ async function credential(kind,pid) {
   return null;
 }
 async function showLink(title, url) {
+  if(S.env!=='live')title='練習用 · '+title;
   modal(
     title,
-    `<div id="shareQR" class="text-center"></div><div class="link-box">${esc(url)}</div><div class="actions"><a href="${esc(url)}" class="btn" target="_blank" rel="noopener">開く</a>${btn("コピー", "copyShare")}</div>`,
+    `${S.env==="live"?"":"<strong>練習用 · 本番では使用できません</strong>"}<div id="shareQR" class="text-center"></div><div class="link-box">${esc(url)}</div><div class="actions"><a href="${esc(url)}" class="btn" target="_blank" rel="noopener">開く</a>${btn("コピー", "copyShare")}</div>`,
   );
   await qrCanvas(url, $("#shareQR"));
   S.handlers.copyShare = async () => {
@@ -849,6 +869,15 @@ async function importPreview() {
     `<p>追加：${esc(r.diff.added.join(", ") || "なし")}</p><p>変更：${esc(r.diff.changed.join(", ") || "なし")}</p><p>削除：${esc(r.diff.removed.join(", ") || "なし")}</p><p>マップ：${r.diff.mapChanged ? "変更あり" : "変更なし"} / タイムスケジュール：${r.diff.timetableChanged ? "変更あり" : "変更なし"}</p><div class="notice">案内を更新します。受付方式・定員は企画設定で確認してください。</div>${btn("変更を確認して反映", "applyImport", "", "primary")}`,
   );
 }
+const auditNames={issuePaper:'紙券を発行',issueDigital:'デジタル券を発行',credentialAvailable:'受付情報を準備',credentialReset:'受付情報を再発行',revokeCode:'パスワードを失効',scan:'QRを処理',ticketAction:'整理券を操作',call:'呼び出し',applyChanges:'変更を反映',saveDraft:'下書きを保存',publish:'案内を公開',publication:'公開状態を変更',saveMeta:'基本情報を変更',saveOps:'運用設定を変更',quickTest:'練習を開始',startTest:'テストを開始',endTest:'テスト終了',invite:'招待',acceptInvite:'招待を承認',removeMember:'担当を解除',createFestival:'文化祭を作成',ownAction:'来場者が整理券を操作'};
+function filterLogs(){
+  const query=$('#auditSearch').value.trim().toLowerCase();
+  for(const row of $$('#auditRows details'))row.hidden=!row.textContent.toLowerCase().includes(query);
+}
+function auditLabel(v){
+  const pid=v.details?.projectId||v.projectId,env=v.details?.env||v.env;
+  return [time(v.at),env?(env==='live'?'本番':'テスト'):'',pid&&[pid,S.draft.projects?.[pid]?.name].filter(Boolean).join(' '),auditNames[v.action]||v.action].filter(Boolean).join(' · ');
+}
 async function loadLogs() {
   const r = await api("audit", { before: S.logsBefore || undefined });
   const target = $("#auditRows");
@@ -858,9 +887,10 @@ async function loadLogs() {
     r.rows
       .map(
         (v) =>
-          `<details class="audit-entry"><summary>${esc(time(v.at))} · ${esc(v.action)}</summary><pre class="code">${esc(JSON.stringify(v.details, null, 2))}</pre></details>`,
+          `<details class="audit-entry"><summary>${esc(auditLabel(v))}</summary><small>${esc(v.action)}</small><pre class="code">${esc(JSON.stringify(v.details, null, 2))}</pre></details>`,
       )
       .join("") || "<p>履歴はありません</p>",
   );
+  filterLogs();
   S.logsBefore = r.before;
 }

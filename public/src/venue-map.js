@@ -1,3 +1,4 @@
+import {firstDay,receptionLabel} from './review.cjs';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { CupertinoPane } from 'cupertino-pane';
@@ -107,7 +108,9 @@ function projectQueueDetails(project, pid) {
   const counts = running && status
     ? `待機 ${esc(status.waiting ?? 0)}${unit} · 入場中 ${esc(status.inside ?? 0)}${unit}` : '受付準備中';
   const calls = running && status?.calledIds?.length ? '<p>呼出し中 ' + esc(status.calledIds.join(' / ')) + '</p>' : '';
-  return `<div class="venue-wait"><strong>${esc(running ? status?.waitMinutes ?? '—' : '—')}</strong><span>分待ち</span><span>${counts}</span></div>${calls}<p class="reception-qr-hint">整理券は、この会場の受付にあるQRコードから取得できます。</p>`;
+  const reason=receptionLabel(S.public,pid);
+  const hint=reason==='紙券のみ'?'受付で紙の整理券をお受け取りください。':reason?'現在、スマホでの新規発券はできません。':'整理券は、この会場の受付にあるQRコードから取得できます。';
+  return `<div class="venue-wait"><strong>${esc(reason||String(status?.waitMinutes??'—'))}</strong>${reason?'':'<span>分待ち</span>'}<span>${counts}</span></div>${calls}<p class="reception-qr-hint">${hint}</p>`;
 }
 export function renderVenueMap(target, content, {focusProject=''}={}) {
   disposeVenueMap();
@@ -122,7 +125,7 @@ export function renderVenueMap(target, content, {focusProject=''}={}) {
   if(!floors.length){target.innerHTML='<div class="empty">地図がまだ登録されていません</div>';showUnplaced();return;}
   let floorId=focusPin?.floorId||S.mapFloor||floors[0].id;
   if(!floors.some(f=>f.id===floorId))floorId=floors[0].id;
-  target.innerHTML='<section class="venue-map-shell" aria-label="校内マップ"><div class="map-floating-controls"><div class="floor-split"><button type="button" id="mapFit" aria-label="表示中の階の全体を表示"></button>'+materialSelect('表示する階','mapFloor',floors.map(f=>[f.id,f.name]),floorId)+'</div></div><div id="venueMap" class="venue-map" aria-label="ドラッグやピンチで移動・拡大できる校内マップ"></div></section>';
+  target.innerHTML='<section class="venue-map-shell" aria-label="校内マップ"><div class="map-floating-controls"><div class="floor-split"><button type="button" id="mapFit"></button>'+materialSelect('表示する階','mapFloor',floors.map(f=>[f.id,f.name]),floorId)+'</div></div><div id="venueMap" class="venue-map" aria-label="ドラッグやピンチで移動・拡大できる校内マップ"></div></section>';
   const map=L.map($('#venueMap',target),{crs:L.CRS.Simple,zoomAnimation:false,minZoom:-5,maxZoom:2,zoomSnap:.25,zoomControl:false,attributionControl:true});
   activeMap=map;
   L.control.zoom({position:'bottomright',zoomInTitle:'地図を拡大',zoomOutTitle:'地図を縮小'}).addTo(map);
@@ -132,14 +135,16 @@ export function renderVenueMap(target, content, {focusProject=''}={}) {
     cancelAnimationFrame(labelFrame);
     labelFrame=requestAnimationFrame(()=>{
       if(activeMap!==map)return;
-      const rects=[];
+      const bounds=map.getContainer().getBoundingClientRect();
+      const rects=markerEntries.map(({marker})=>marker.getElement()?.querySelector('.venue-pin-dot')?.getBoundingClientRect()).filter(Boolean);
       for(const {pin,marker} of [...markerEntries].sort((a,b)=>Number(b.pin.id===selectedId)-Number(a.pin.id===selectedId))) {
         const el=marker.getElement(),label=el?.querySelector('.venue-pin-label');if(!label)continue;
         el.classList.toggle('is-selected',pin.id===selectedId);
         label.hidden=false;
         const rect=label.getBoundingClientRect();
-        const collides=rects.some(r=>rect.left<r.right+6 && rect.right>r.left-6 && rect.top<r.bottom+6 && rect.bottom>r.top-6);
-        if(pin.id!==selectedId && (collides || map.getZoom() < -3))label.hidden=true;
+        const own=el.querySelector('.venue-pin-dot').getBoundingClientRect();
+        const collides=rects.some(r=>!(r.left===own.left&&r.top===own.top)&&rect.left<r.right+4&&rect.right>r.left-4&&rect.top<r.bottom+4&&rect.bottom>r.top-4);
+        if(collides||rect.left<bounds.left+4||rect.right>bounds.right-4||rect.top<bounds.top||rect.bottom>bounds.bottom||map.getZoom() < -3)label.hidden=true;
         else rects.push(rect);
       }
     });
@@ -234,14 +239,16 @@ export function renderAgenda(target,content,{dates=[]}={}) {
   clearInterval(agendaTimers.get(target));
   const events=list(content.timetable),days=[...new Set([...dates,...events.map(e=>e.date)])].sort();
   if(!days.length){target.innerHTML='<div class="empty">予定がまだ登録されていません</div>';return;}
-  let day=days.includes(S.scheduleDate)?S.scheduleDate:days[0];
+  const zoneName=S.public?.meta?.timezone||'Asia/Tokyo';
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:zoneName}).format(new Date());
+  let day=firstDay(days,S.scheduleDate,today);
   function draw(){
     S.scheduleDate=day;
     const items=events.filter(e=>e.date===day).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
     const zone=S.public?.meta?.timezone||'Asia/Tokyo',now=new Date();
     const dateStr=new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(now);
     const nowStr=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'}).format(now);
-    target.innerHTML='<section class="agenda"><div class="agenda-title">'+materialSelect('開催日','scheduleDate',days.map(d=>[d,d]),day)+'</div>'+(items.length?'<ol class="agenda-list">'+items.map(e=>{const state=day===dateStr&&e.start<=nowStr&&nowStr<e.end?'now':day<dateStr||day===dateStr&&e.end<=nowStr?'past':'next';return '<li class="agenda-item is-'+state+'"><div class="agenda-time"><time datetime="'+esc(e.date+'T'+e.start)+'">'+esc(e.start)+'</time><span>'+esc(e.end)+'</span></div><button class="agenda-event" type="button" data-agenda-event="'+esc(e.id)+'"><div class="agenda-event-top"><span class="badge">'+esc(e.place||'会場調整中')+'</span>'+(e.category?'<span class="badge">'+esc(e.category)+'</span>':'')+(state==='now'?'<span class="agenda-live">開催中</span>':'')+'</div><h3>'+esc(e.name)+'</h3>'+(e.description?'<p>'+esc(e.description)+'</p>':'')+'<span class="event-more">詳しく見る <span aria-hidden="true">↗</span></span></button></li>';}).join('')+'</ol>':'<div class="empty">この日の予定はまだありません</div>')+'</section>';
+    target.innerHTML='<section class="agenda"><div class="agenda-title">'+materialSelect('開催日','scheduleDate',days.map(d=>[d,d+'（'+'日月火水木金土'[new Date(d+'T12:00:00Z').getUTCDay()]+'）'+(d===dateStr?' 今日':'')]),day)+'</div>'+(items.length?'<ol class="agenda-list">'+items.map(e=>{const state=day===dateStr&&e.start<=nowStr&&nowStr<e.end?'now':day<dateStr||day===dateStr&&e.end<=nowStr?'past':'next';return '<li class="agenda-item is-'+state+'"><div class="agenda-time"><time datetime="'+esc(e.date+'T'+e.start)+'">'+esc(e.start)+'</time><span>'+esc(e.end)+'</span></div><button class="agenda-event" type="button" data-agenda-event="'+esc(e.id)+'"><div class="agenda-event-top"><span class="badge">'+esc(e.place||'会場調整中')+'</span>'+(e.category?'<span class="badge">'+esc(e.category)+'</span>':'')+(state==='now'?'<span class="agenda-live">開催中</span>':'')+'</div><h3>'+esc(e.name)+'</h3>'+(e.description?'<p>'+esc(e.description)+'</p>':'')+'<span class="event-more">詳しく見る <span aria-hidden="true">↗</span></span></button></li>';}).join('')+'</ol>':'<div class="empty">この日の予定はまだありません</div>')+'</section>';
     $('[name=scheduleDate]',target).onchange=e=>{day=e.target.value;draw();$('[name=scheduleDate] button',target)?.focus({preventScroll:true});};
     for(const button of target.querySelectorAll('[data-agenda-event]'))button.onclick=()=>{const e=items.find(e=>e.id===button.dataset.agendaEvent);modal(e.name,'<p class="badge">'+esc(e.date)+' '+esc(e.start)+'–'+esc(e.end)+'</p><p>'+esc(e.place)+'</p><p>'+esc(e.description)+'</p>');};
   }

@@ -8,6 +8,7 @@ functions/.secret.local
 
 functions/.env.festival-a4dbf
 .festival-release-*.json
+.firebase-local.generated.json
 
 .env
 .env.*

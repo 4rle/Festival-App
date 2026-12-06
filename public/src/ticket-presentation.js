@@ -6,7 +6,8 @@ export function stopTicketPresentation(){activeWatch?.stop();activeWatch=null;}
 export async function showTicketPresentation(ticket,onChange){
   stopTicketPresentation();
   const initialStatus=ticket.status;
-  const dialog=modal(initialStatus==='inside'?'退場用QR':'受付にQRをかざしてください',
+  const title=status=>status==='inside'?'退場時にかざしてください':status==='called'?'受付にQRをかざしてください':status==='held'?'保留中です。係員にご確認ください':'呼び出しをお待ちください';
+  const dialog=modal(title(initialStatus),
     '<section id="ticketPresentation" class="ticket-presentation"><div id="ticketQR" aria-label="受付用の整理券QR"></div><div class="ticket-qr-instructions"><h3>'+esc(ticket.id)+'</h3><p class="ticket-qr-state" id="ticketQrState">'+esc(statuses[ticket.status])+'</p><p id="ticketQrConnection" class="muted" role="status">係員の処理が完了すると、この画面にお知らせします。</p></div></section>', {kind:'qr'});
   const node=$('#ticketPresentation');
   const qrTarget=$('#ticketQR',node), text=ticketQr(ticket);
@@ -45,6 +46,8 @@ export async function showTicketPresentation(ticket,onChange){
       if(current.status==='completed')return finish('退場完了','ご利用ありがとうございました。この整理券のQR表示は終了しました。');
       if(current.status==='cancelled')return finish('取消済み','この整理券のQR表示は終了しました。',false);
       if(initialStatus!=='inside'&&current.status==='inside')return finish('入場完了','入場を確認しました。もう一度QRをかざす必要はありません。');
+      dialog.querySelector('.dialog-head h2').textContent=title(current.status);
+      dialog.setAttribute('aria-label',title(current.status));
       $('#ticketQrState',node).textContent=statuses[current.status]||current.status;
       connection.textContent=current.status==='called'?'このQRを受付にかざしてください。入場が完了するとお知らせします。':current.status==='inside'?'退場時に、このQRを係員にかざしてください。':'呼び出しをお待ちください。呼び出し前は入場できません。';
       connection.classList.remove('is-delayed');

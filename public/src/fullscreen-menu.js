@@ -72,9 +72,9 @@ export function createMenuIsland({ page, context, system, onOpen = () => {} }) {
     route = destination;
     viewAnimation?.cancel();
     const section = sections.find(section => destination === 'guide:' + section.id);
-    const title = destination === 'root' ? 'メニュー' : destination === 'help' ? 'How to use' : destination === 'system' ? 'システム情報' : section?.title || 'How to use';
+    const title = destination === 'root' ? 'メニュー' : destination === 'help' ? '使い方' : destination === 'system' ? 'システム情報' : section?.title || '使い方';
     const content = destination === 'root'
-      ? '<nav class="menu-title-list menu-root-list" aria-label="メニューの項目">'+item('How to use','help',true)+item('システム情報','system',true)+'</nav>'+(page==='index'?'<a class="drawer-blog" href="/blog/" target="_blank" rel="noopener noreferrer"><strong>文化祭案内室のブログ ↗</strong><small>'+escape(location.host+'/blog/')+'</small></a>':'')
+      ? '<nav class="menu-title-list menu-root-list" aria-label="メニューの項目">'+item('使い方','help',true)+item('システム情報','system',true)+'</nav>'+(page==='index'?'<a class="drawer-blog" href="/blog/" target="_blank" rel="noopener noreferrer"><strong>文化祭案内室のブログ ↗</strong><small>'+escape(location.host+'/blog/')+'</small></a>':'')
       : destination === 'help'
         ? '<nav class="menu-title-list" aria-label="使い方の項目">'+sections.map(section => item(section.title,'guide:'+section.id)).join('')+'</nav>'
         : destination === 'system'
