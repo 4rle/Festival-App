@@ -25,3 +25,13 @@ public/*.LEGAL.txt
 public/fonts/
 .DS_Store
 Thumbs.db
+
+public/blog/
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*credentials*.json
+*.sqlite*
+*.har

@@ -25,7 +25,7 @@ async function main() {
   const config=JSON.parse(fs.readFileSync('firebase.json','utf8'));
   delete config.emulators;
   config.hosting.site=project;
-  config.hosting.ignore.push('src/**','**/*.map');
+  if(!config.hosting.ignore.includes('blog/**')) throw Error('紹介サイトをHostingから除外してください');
   config.functions[0].ignore.push('.env','.env.*','.secret.local','**/*.log');
   run(['scripts/build.cjs']);
   run(['--test','functions/test/*.test.js']);

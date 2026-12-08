@@ -8,7 +8,11 @@
         ".git",
         "firebase-debug.log",
         "firebase-debug.*.log",
-        "test"
+        "test",
+        ".env",
+        ".env.*",
+        ".secret.local",
+        "**/*.log"
       ]
     }
   ],
@@ -17,7 +21,16 @@
   },
   "hosting": {
     "public": "public",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "blog",
+      "blog/**",
+      "src/**",
+      "**/*.map",
+      "**/.env*"
+    ],
     "rewrites": [
       {
         "source": "/f/**",

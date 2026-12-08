@@ -2,13 +2,11 @@
 
 公開先は **festival（festival-a4dbf）** です。2026年12月4日にWebアプリの登録、匿名・メールとパスワード・Googleの認証設定、Realtime Databaseのルール反映を完了しました。端末内の練習用データやテスト用のパスワードは公開されません。
 
-## Hostingだけを先に公開する場合
+## 配信対象
 
-課金設定前は、案内記事と画面見本を公開できます。各入口は「公開準備中」と表示され、ログイン、発券、待ち時間の取得は行いません。通常のローカル画面はそのまま使えます。
+Firebase Hostingは文化祭の4画面と必要な静的ファイルだけを配信します。紹介サイト・記事・利用申込は [homepage-](https://github.com/4rle/homepage-) で管理します。旧準備ページを再配信しないでください。
 
-`npm.cmd run build` の後、`node scripts/prepare-hosting.cjs ../festival-preview` を実行します。出力先には新しいフォルダを指定してください。生成したフォルダの中から `firebase deploy --only hosting --project festival-a4dbf --config firebase.json` で配信します。すでに稼働している受付サイトにこの準備画面を上書きしないでください。
-
-正式に開始するときは下記の通常公開手順を使います。Functions と通常版の Hosting が反映されると、同じ URL でアプリを開けます。準備画面を個別に削除する必要はありません。
+通常公開後は受付APIだけが外部から呼び出せ、定期処理はスケジューラからだけ呼べることを確認します。実行アカウントにRealtime Databaseの読み書き、ビルドアカウントにビルドの権限が必要です。DBの直接読み書きは引き続き拒否します。
 
 ## 1. 費用を確認する
 
